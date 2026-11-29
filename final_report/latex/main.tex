@@ -1,0 +1,108 @@
+% ==============================================================================
+% MASTER DOCUMENT: main.tex
+% Project: Machine Learning-Based Software Project Analytics System
+% Final MCA Mini Project Report - Mar Athanasius College of Engineering
+% ==============================================================================
+
+\documentclass[12pt,a4paper]{report}
+
+% ------------------------------------------------------------------------------
+% 1. Centralized Formatting & Packages
+% ------------------------------------------------------------------------------
+\input{preamble}
+
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% 2. Front Matter (Unnumbered preliminary pages & Roman numerals)
+%    Order follows the official college template:
+%    Cover -> Certificate -> Acknowledgement -> Abstract -> List of Tables ->
+%    List of Figures -> Contents
+% ------------------------------------------------------------------------------
+% Cover Page (No page number)
+\input{frontmatter/cover}
+
+% Certificate (No page number)
+\input{frontmatter/certificate}
+
+% Preliminary numbered pages starting with Roman numeral i
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+\pagestyle{frontmatter}
+\addtocontents{toc}{\cftpagenumbersoff{chapter}}
+
+% Acknowledgement (Page i)
+\input{frontmatter/acknowledgement}
+
+% Abstract (Page ii)
+\input{frontmatter/abstract}
+
+% List of Tables (Page iii)
+\input{frontmatter/list_of_tables}
+
+% List of Figures (Page iv)
+\input{frontmatter/list_of_figures}
+
+% Table of Contents (Page v)
+\input{frontmatter/table_of_contents}
+
+% ------------------------------------------------------------------------------
+% 3. Main Report Body (Arabic numerals starting at Page 1)
+% ------------------------------------------------------------------------------
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\setupmainheaders
+\addtocontents{toc}{\cftpagenumberson{chapter}}
+
+% Chapter 1: Introduction
+\input{chapters/ch1_introduction}
+
+% Chapter 2: Supporting Literature
+\input{chapters/ch2_literature}
+
+% Chapter 3: System Analysis
+\input{chapters/ch3_system_analysis}
+
+% Chapter 4: System Design and Model Building
+\input{chapters/ch4_system_design}
+
+% Chapter 5: Results and Discussion
+\input{chapters/ch5_results}
+
+% Chapter 6: Model Deployment and UI Design
+\input{chapters/ch6_deployment}
+
+% Chapter 7: Git History
+\input{chapters/ch7_git_history}
+
+% Chapter 8: Conclusions
+\input{chapters/ch8_conclusion}
+
+% Chapter 9: Future Work
+\input{chapters/ch9_future_work}
+
+% Chapter 10: Appendix
+\input{chapters/ch10_appendix}
+
+% ------------------------------------------------------------------------------
+% 4. Chapter 11: References & Bibliography
+% ------------------------------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\renewcommand{\bibname}{References}
+\begingroup
+\titleformat{name=\chapter,numberless}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {}
+  {0pt}
+  {}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{18pt}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\bibliographystyle{ieeetr}
+\bibliography{bibliography/references}
+\endgroup
+
+\end{document}

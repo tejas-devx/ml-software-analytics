@@ -1,0 +1,98 @@
+% ==============================================================================
+% CHAPTER 10: APPENDIX
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Appendix}
+\endgroup
+
+\justifying
+
+\section{Minimum Software Requirements}
+
+The minimum software environment required to deploy, execute, and develop the \textbf{Machine Learning-Based Software Project Analytics System} is specified in Table \ref{tab:software_requirements}.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum Software Environment Specifications}
+\label{tab:software_requirements}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Software Layer} & \textbf{Component / Framework} & \textbf{Minimum Version and Purpose} \\
+\midrule
+Operating System & Windows 10/11 or Ubuntu Linux & 64-bit OS with terminal shell environment \\
+Python Runtime & Python & Version 3.11+ (Python 3.13 fully supported) \\
+Node.js Runtime & Node.js and npm & Node.js v18.0+ and npm 9.0+ \\
+Java Runtime & Java Development Kit (JDK) & OpenJDK 17+ with \texttt{javac} and \texttt{java} on system \texttt{PATH} \\
+Backend Framework & Django \& Django REST Framework & Django 5.x / 6.x, DRF 3.15+ \\
+ML Stack & Scikit-learn, CatBoost, XGBoost & \texttt{scikit-learn>=1.4}, \texttt{catboost>=1.2}, \texttt{xgboost>=2.0} \\
+Static Analysis & CKJM-Extended, Apache BCEL & \texttt{ckjm\_ext-2.5.jar}, \texttt{bcel-5.2.jar}, \texttt{javalang>=0.13} \\
+Frontend Stack & React, Vite, Tailwind CSS & React 19.x, Vite 6.x, Tailwind CSS 3.4+ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Minimum Hardware Requirements}
+
+The recommended hardware configuration for hosting the service and performing concurrent repository static parsing is detailed in Table \ref{tab:hardware_requirements}.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum Hardware Specifications}
+\label{tab:hardware_requirements}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Hardware Component} & \textbf{Minimum Specification} & \textbf{Recommended Production Specification} \\
+\midrule
+Central Processing Unit (CPU) & Dual-Core 64-bit x86-64 Processor (2.0 GHz) & Quad-Core / Octa-Core Processor (Intel Core i7 / AMD Ryzen 7, 3.2 GHz+) \\
+System Memory (RAM) & 8 GB DDR4 RAM & 16 GB DDR4/DDR5 RAM (enables high-concurrency parsing) \\
+Disk Storage & 5 GB available storage & 20 GB available SSD (Solid State Drive) storage \\
+Network Interface & Standard Ethernet or Wi-Fi & Broadband internet for remote GitHub repository tarball downloading \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Extracted Software Metrics Glossary}
+
+Table \ref{tab:metrics_glossary} defines the 18 object-oriented software engineering metrics utilized by the machine learning defect prediction model.
+
+\begin{table}[htbp]
+\centering
+\caption{Definitions and Descriptions of the 18 Software Engineering Metrics}
+\label{tab:metrics_glossary}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Metric} & \textbf{Full Name} & \textbf{Mathematical Definition and Context} \\
+\midrule
+\texttt{dit} & Depth of Inheritance & Maximum length from class node to the root of the inheritance hierarchy \cite{chidamber1994metrics}. \\
+\texttt{noc} & Number of Children & Number of immediate sub-classes directly inheriting from the class. \\
+\texttt{cbo} & Coupling Between Objects & Number of other classes to which a class is coupled through method calls or variables. \\
+\texttt{rfc} & Response for a Class & Number of distinct methods that can be executed in response to a message sent to an object. \\
+\texttt{lcom} & Lack of Cohesion in Methods & Number of method pairs sharing no instance fields minus method pairs sharing fields. \\
+\texttt{lcom3} & Henderson-Sellers Cohesion & Ratio measuring method disjointness normalized across field and method counts. \\
+\texttt{ce} & Efferent Coupling & Number of external classes that the classes inside a package depend upon. \\
+\texttt{npm} & Number of Public Methods & Count of public member methods declared in the class interface. \\
+\texttt{loc} & Lines of Code & Count of total lines of source code excluding comments and blank lines. \\
+\texttt{dam} & Data Access Metric & Ratio of private and protected attributes to the total number of declared attributes. \\
+\texttt{moa} & Measure of Aggregation & Count of user-defined complex class types declared as attributes within the class. \\
+\texttt{mfa} & Functional Abstraction & Ratio of inherited methods to the total methods accessible by the class. \\
+\texttt{cam} & Cohesion Among Methods & Overlap of method parameter types across all methods declared in the class. \\
+\texttt{ic} & Inheritance Coupling & Number of parent classes coupled through method invocations or signatures. \\
+\texttt{cbm} & Coupling Between Methods & Total count of new methods declared in a class that override inherited parent methods. \\
+\texttt{amc} & Average Method Size & Average size of methods measured by executable instructions or lines of code. \\
+\texttt{max\_cc} & Max Cyclomatic Complexity & Maximum McCabe cyclomatic complexity across any individual method in the class \cite{mccabe1976complexity}. \\
+\texttt{avg\_cc} & Average Cyclomatic Complexity & Mean McCabe cyclomatic complexity averaged across all methods in the class. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage

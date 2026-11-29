@@ -1,0 +1,294 @@
+% ==============================================================================
+% PREAMBLE: Machine Learning-Based Software Project Analytics System
+% Final MCA Mini Project Report - Mar Athanasius College of Engineering
+% ==============================================================================
+
+\RequirePackage{fix-cm}
+\usepackage{iftex}
+
+% ------------------------------------------------------------------------------
+% 1. TYPOGRAPHY: Times New Roman Configuration
+% ------------------------------------------------------------------------------
+% Overleaf Compiler Recommendation: XeLaTeX, LuaLaTeX, or pdfLaTeX
+\ifXeTeX
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \setmainfont{TeX Gyre Termes}[
+      UprightFont = *-regular,
+      BoldFont = *-bold,
+      ItalicFont = *-italic,
+      BoldItalicFont = *-bolditalic,
+      Extension = .otf
+    ]%
+  }
+  \usepackage{newtxmath}
+\else\ifLuaTeX
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \setmainfont{TeX Gyre Termes}[
+      UprightFont = *-regular,
+      BoldFont = *-bold,
+      ItalicFont = *-italic,
+      BoldItalicFont = *-bolditalic,
+      Extension = .otf
+    ]%
+  }
+  \usepackage{newtxmath}
+\else
+  % Fallback for standard pdfLaTeX engine
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{newtxtext,newtxmath}
+\fi\fi
+
+% ------------------------------------------------------------------------------
+% 2. PAGE GEOMETRY & MARGINS (A4 Paper, 1.0 Inch Margins, Zero Gutter)
+% ------------------------------------------------------------------------------
+\usepackage[
+  a4paper,
+  top=1.0in,
+  bottom=1.0in,
+  left=1.0in,
+  right=1.0in,
+  headheight=15pt,
+  headsep=18pt
+]{geometry}
+
+% ------------------------------------------------------------------------------
+% 3. LINE SPACING (1.5 Line Spacing for Main Body)
+% ------------------------------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+
+% ------------------------------------------------------------------------------
+% 4. PARAGRAPH ALIGNMENT & INDENTATION
+% ------------------------------------------------------------------------------
+\usepackage{ragged2e}
+\setlength{\parindent}{0pt}
+\setlength{\JustifyingParindent}{0pt}
+\setlength{\parskip}{6pt}
+\justifying
+\emergencystretch=2em
+\ifXeTeX
+  \usepackage[protrusion=true,expansion=false]{microtype}
+\else
+  \usepackage{microtype}
+\fi
+
+% ------------------------------------------------------------------------------
+% 5. CENTRALIZED HEADING HIERARCHY & SIZES
+%    - Chapter Headings: 16 pt, Bold, Uppercase
+%    - Section Headings: 14 pt, Bold
+%    - Subsection Headings: 12 pt, Bold
+% ------------------------------------------------------------------------------
+\usepackage{titlesec}
+
+% Numbered Chapters (16 pt bold, left-aligned)
+\titleformat{\chapter}[hang]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+
+% Unnumbered Chapters (e.g., Acknowledgement, Abstract, References)
+\titleformat{name=\chapter,numberless}[hang]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {}
+  {0pt}
+  {\MakeUppercase}
+
+\titlespacing*{\chapter}{0pt}{10pt}{18pt}
+
+% Section Headings (14 pt bold)
+\titleformat{\section}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries}
+  {\thesection\ }
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+% Subsection Headings (12 pt bold)
+\titleformat{\subsection}
+  {\fontsize{12pt}{16pt}\selectfont\bfseries}
+  {\thesubsection\ }
+  {0pt}
+  {}
+
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ------------------------------------------------------------------------------
+% 6. RUNNING HEADERS AND FOOTERS (fancyhdr)
+% ------------------------------------------------------------------------------
+\usepackage{fancyhdr}
+
+% Preliminary page style (used for Front Matter: acknowledgement, abstract, ToC, LoF, LoT)
+% Roman numeral page numbers at bottom centre, no header, no horizontal lines, no college footer
+\fancypagestyle{frontmatter}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+}
+
+% Plain page style is used by LaTeX for \chapter opening pages.
+% During frontmatter, plain matches frontmatter.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+}
+
+\pagestyle{frontmatter}
+
+% Macro to switch to Main Report Body page styles starting at Chapter 1
+\newcommand{\setupmainheaders}{%
+  \pagestyle{fancy}%
+  \fancyhf{}%
+  \fancyhead[R]{\fontsize{10pt}{12pt}\selectfont Machine Learning-Based Software Project Analytics System}%
+  \fancyhead[L]{}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \fancyfoot[L]{\fontsize{10pt}{12pt}\selectfont Department of Computer Applications, MACE}%
+  \fancyfoot[R]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyhead[R]{\fontsize{10pt}{12pt}\selectfont Machine Learning-Based Software Project Analytics System}%
+    \fancyhead[L]{}%
+    \renewcommand{\headrulewidth}{0.4pt}%
+    \fancyfoot[L]{\fontsize{10pt}{12pt}\selectfont Department of Computer Applications, MACE}%
+    \fancyfoot[R]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+    \renewcommand{\footrulewidth}{0.4pt}%
+  }%
+}
+
+% ------------------------------------------------------------------------------
+% 7. TABLES AND FIGURES PACKAGES
+% ------------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font={small,rm}, labelfont=bf, labelsep=colon}
+\captionsetup[table]{position=top, skip=6pt}
+\captionsetup[figure]{position=bottom, skip=6pt}
+
+% ------------------------------------------------------------------------------
+% 8. MATHEMATICAL SYMBOLS & ALGORITHMS
+% ------------------------------------------------------------------------------
+\usepackage{amsmath}
+\let\Bbbk\relax
+\usepackage{amssymb}
+\usepackage{amsfonts}
+
+% ------------------------------------------------------------------------------
+% 9. CODE LISTINGS
+% ------------------------------------------------------------------------------
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!20}
+}
+\lstset{style=mystyle}
+
+% ------------------------------------------------------------------------------
+% 10. TABLE OF CONTENTS FORMATTING (12 pt font)
+% ------------------------------------------------------------------------------
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{16pt}{20pt}\selectfont\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{16pt}{20pt}\selectfont\bfseries\MakeUppercase}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{16pt}{20pt}\selectfont\bfseries\MakeUppercase}
+\renewcommand{\cftafterlottitle}{\hfill}
+
+\renewcommand{\cftchapfont}{\fontsize{12pt}{15pt}\selectfont\bfseries}
+\renewcommand{\cftchappagefont}{\fontsize{12pt}{15pt}\selectfont\bfseries}
+\renewcommand{\cftsecfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsecpagefont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsecfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\fontsize{12pt}{15pt}\selectfont}
+
+\renewcommand{\cftfigfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cftfigpagefont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cfttabfont}{\fontsize{12pt}{15pt}\selectfont}
+\renewcommand{\cfttabpagefont}{\fontsize{12pt}{15pt}\selectfont}
+
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{4pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+
+% ------------------------------------------------------------------------------
+% 11. HYPERLINKS, PATH BREAKING & CITATIONS
+% ------------------------------------------------------------------------------
+\usepackage{cite}
+% Tighten bibliography item separation to fit cleanly on one page
+\let\oldbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldbibliography{#1}%
+  \setlength{\itemsep}{2.5pt}%
+  \setlength{\parsep}{0pt}%
+}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!70!black,
+  urlcolor=blue!70!black
+]{hyperref}
+
+% ------------------------------------------------------------------------------
+% 12. FIGURE PLACEHOLDER BOX MACRO (Lightweight Non-TikZ Implementation)
+%     Draws a clear, bordered box inside a standard LaTeX figure environment.
+% ------------------------------------------------------------------------------
+\newcommand{\screenshotbox}[3]{%
+  \begin{center}%
+    \fbox{%
+      \parbox[c][#1cm][c]{14cm}{%
+        \centering%
+        \vspace*{\fill}%
+        {\textbf{\fontsize{11pt}{14pt}\selectfont [ Application Screenshot Placeholder: #2 ]}}\\[0.8em]%
+        {\fontsize{10pt}{13pt}\selectfont #3}%
+        \vspace*{\fill}%
+      }%
+    }%
+  \end{center}%
+}

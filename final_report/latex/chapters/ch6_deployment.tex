@@ -1,0 +1,157 @@
+% ==============================================================================
+% CHAPTER 6: MODEL DEPLOYMENT AND UI DESIGN
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Model Deployment and UI Design}
+\endgroup
+
+\justifying
+
+Deploying machine learning models into operational software engineering environments requires transforming theoretical algorithms into accessible, reliable, and decoupled software services. This chapter describes the architectural implementation of the \textbf{Machine Learning-Based Software Project Analytics System}, detailing the Django REST Framework backend, the multi-tiered static code metric parsers, the machine learning prediction service, and the responsive React/Vite user interface.
+
+\section{System Architecture and Deployment Implementation}
+
+The system employs a modern, decoupled client-server architecture. The frontend user interface communicates with the backend via stateless, asynchronous RESTful APIs using standard JSON payloads and multipart form-data. Figure \ref{fig:deployment_arch} illustrates the system deployment topology.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/deployment_arch.pdf}
+  \caption{Full-Stack System Architecture Diagram}
+  \label{fig:deployment_arch}
+\end{figure}
+
+\subsection{Backend Service Architecture}
+
+The backend is built with Python 3.11+ and Django REST Framework (DRF), organized into modular applications:
+\begin{enumerate}
+    \item \textbf{Project Ingestion and Management (\texttt{apps.projects}):} Handles local ZIP archive uploads and remote GitHub repository imports. Archives are extracted defensively using secure temporary directories, path-sanitization routines to eliminate directory traversal vulnerabilities (Zip-Slip), and file size constraints ($10\text{ MB}$ limit).
+    \item \textbf{Static Metrics Extraction (\texttt{apps.metrics}):} Orchestrates codebase inspection across Java and Python files. It incorporates:
+    \begin{itemize}
+        \item \textbf{Java AST Parser (\texttt{java\_parser.py}):} Utilizes the \texttt{javalang} library to parse Java source text into abstract syntax trees, extracting physical lines, source lines of code (SLOC, excluding comments and blank lines), McCabe cyclomatic complexity per method, inheritance depth, and encapsulation ratios (DAM, MOA).
+        \item \textbf{CKJM Extended Analyzer (\texttt{ckjm\_analyzer.py}):} Integrates bundled Java bytecode analyzers (\texttt{ckjm\_ext-2.5.jar} and Apache BCEL \texttt{bcel-5.2.jar}). If a Java Development Kit (JDK 17+) is present, it invokes \texttt{javac} to compile source classes and executes \texttt{gr.spinellis.ckjm.MetricsFilter} to extract the complete 18 object-oriented metrics suite required by the CatBoost model.
+        \item \textbf{Python AST Parser (\texttt{python\_parser.py}):} Leverages Python's native \texttt{ast} module to extract SLOC, cyclomatic complexity per function/method, and class hierarchies.
+    \end{itemize}
+    \item \textbf{Machine Learning Prediction Service (\texttt{ml.prediction\_service}):} Loads the serialized CatBoost pipeline (\texttt{catboost.joblib}) using \texttt{joblib} with singleton caching. It provides validation routines enforcing numeric integrity, non-negativity, and feature completeness across the 18 CK metrics.
+\end{enumerate}
+
+\subsection{Architectural Distinction: Source AST Metrics vs. CK Defect Screening}
+
+A critical architectural distinction enforced by the system is the boundary between \textbf{source code AST structural metrics} and the \textbf{18-feature CK-style ML defect screening model}:
+\begin{itemize}
+    \item When a user scans an arbitrary repository without pre-compiled bytecode or CK headers, the system extracts structural AST metrics (SLOC, cyclomatic complexity, method counts) for visual inspection in the \textit{Project Metrics Explorer}.
+    \item When executing the ML defect screening engine, the model strictly requires the standardized 18 CK-style object-oriented metrics. If a user uploads an AST export instead of a compatible CK dataset, the backend defensively catches signature discrepancies and provides clear explanatory guidance.
+\end{itemize}
+
+\subsection{RESTful API Specifications}
+
+The primary endpoints driving the analytics platform are summarized in Table \ref{tab:api_endpoints}.
+
+\begin{table}[htbp]
+\centering
+\caption{Primary REST API Endpoints}
+\label{tab:api_endpoints}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{HTTP Method} & \textbf{Endpoint Route} & \textbf{Functional Description} \\
+\midrule
+\texttt{POST} & \texttt{/api/}\allowbreak\texttt{projects/}\allowbreak\texttt{upload/} & Uploads and extracts a project ZIP archive, registering models. \\
+\texttt{POST} & \texttt{/api/}\allowbreak\texttt{projects/}\allowbreak\texttt{import-github/} & Downloads public GitHub archive and initiates code analysis. \\
+\texttt{GET}  & \texttt{/api/}\allowbreak\texttt{projects/}\allowbreak\texttt{dashboard-summary/} & Returns system-wide project counts, module totals, and risk stats. \\
+\texttt{GET}  & \texttt{/api/}\allowbreak\texttt{projects/}\allowbreak\texttt{<pk>/}\allowbreak\texttt{report/} & Generates comprehensive software quality and defect risk report. \\
+\texttt{POST} & \texttt{/api/}\allowbreak\texttt{metrics/}\allowbreak\texttt{predict/} & Single-module prediction accepting 18 metric JSON payload. \\
+\texttt{POST} & \texttt{/api/}\allowbreak\texttt{metrics/}\allowbreak\texttt{predict-batch/} & Batch ML screening accepting CSV file or JSON array. \\
+\texttt{POST} & \texttt{/api/}\allowbreak\texttt{metrics/}\allowbreak\texttt{export-screened-csv/} & Exports screened dataset as standard RFC-4180 CSV attachment. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{User Interface (UI) Design and Workflow}
+
+The frontend is constructed with React 19, Vite, and Tailwind CSS, providing a responsive single-page application (SPA) optimized for software quality analytics. The user interface is structured into dedicated operational views that follow the software analytics lifecycle: project onboarding, portfolio dashboard oversight, repository ingestion, structural metrics exploration, single-module risk calculation, batch defect screening, and executive reporting.
+
+\subsection{Application Landing and Onboarding}
+
+The landing page provides the entry point to the system, outlining the core capabilities of the platform, the machine learning defect prediction methodology, and direct navigation links to the analytics workspace and screening tools. Figure \ref{fig:ui_landing} shows the application landing interface.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ui_landing.png}
+  \caption{Application Landing Page Interface}
+  \label{fig:ui_landing}
+\end{figure}
+
+\subsection{Analytics Workspace Dashboard}
+
+The centralized dashboard presents a high-level overview of analyzed software projects, displaying key summary cards (total monitored repositories, total analyzed modules, overall defect risk distribution, and high-risk candidate counts). Users can review recently imported repositories and initiate new analysis tasks. Figure \ref{fig:ui_dashboard} illustrates the workspace dashboard view.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/ui_dashboard.png}
+  \caption{Analytics Workspace Dashboard Interface}
+  \label{fig:ui_dashboard}
+\end{figure}
+
+\subsection{Project Ingestion and Repository Import}
+
+The project input interface supports two primary ingestion modalities: direct upload of local ZIP codebase archives or automated cloning of public GitHub repositories via remote archive tarballs. The backend validates uploaded content, detects language composition, and extracts source files into isolated temporary sandboxes. Figure \ref{fig:ui_project_input} demonstrates the project input and import view.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/ui_project_input.png}
+  \caption{Project Input and Repository Import Interface}
+  \label{fig:ui_project_input}
+\end{figure}
+
+\subsection{Project Metrics Explorer}
+
+Following code parsing, the Metrics Explorer presents a comprehensive tabular inspection view of all extracted software components. For each file or class, it displays physical source lines of code (SLOC), McCabe cyclomatic complexity, method declarations, and class hierarchy depth. Figure \ref{fig:ui_metrics_view} depicts the Metrics Explorer view.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ui_metrics_view.png}
+  \caption{Project Metrics Explorer View}
+  \label{fig:ui_metrics_view}
+\end{figure}
+
+\subsection{Interactive Single-Module Defect Risk Calculator}
+
+For rapid, ad-hoc quality inspection, the system provides an interactive defect-risk calculator. Developers can input specific metric values (such as coupling between objects, response for a class, and method cohesion) to obtain an instant model prediction score. The interface evaluates the score against the locked decision threshold ($\theta = 0.1151$) and displays an intuitive risk badge. Figure \ref{fig:ui_risk_predict} displays the interactive calculator interface.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ui_risk_predict.png}
+  \caption{Interactive Single-Module Defect Risk Calculator}
+  \label{fig:ui_risk_predict}
+\end{figure}
+
+\subsection{CSV-Based Batch Machine Learning Screening}
+
+To screen complete releases or third-party datasets containing multiple modules, the Batch Screening module accepts standard CSV files conforming to the 18 software metric features. The backend applies the standardized preprocessing pipeline and vectorized CatBoost inference, outputting a prioritized triage table and enabling RFC-4180 compliant CSV downloads. Figure \ref{fig:ui_csv_analysis} shows the batch screening workflow.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/ui_csv_analysis.png}
+  \caption{CSV-Based Batch ML Defect Screening Interface}
+  \label{fig:ui_csv_analysis}
+\end{figure}
+
+\subsection{Software Quality and Executive Reports Hub}
+
+The Reports Hub consolidates quality findings into structured executive summaries, detailing defect vulnerability hotspots, metric distribution percentiles, and high-priority refactoring recommendations for engineering leadership. Figure \ref{fig:ui_reports_hub} illustrates the Executive Reports Hub interface.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ui_reports_hub.png}
+  \caption{Software Quality and Executive Reports Hub}
+  \label{fig:ui_reports_hub}
+\end{figure}
+
+\clearpage

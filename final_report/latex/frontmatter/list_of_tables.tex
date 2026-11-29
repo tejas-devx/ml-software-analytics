@@ -1,0 +1,25 @@
+% ==============================================================================
+% LIST OF TABLES
+% ==============================================================================
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+
+\begingroup
+\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftafterlottitleskip}{18pt}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{16pt}{20pt}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\listtablename}{List of Tables}
+\titleformat{name=\chapter,numberless}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries\filcenter}
+  {}
+  {0pt}
+  {}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{18pt}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\listoftables
+\endgroup
+
+\clearpage

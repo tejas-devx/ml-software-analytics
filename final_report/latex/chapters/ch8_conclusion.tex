@@ -1,0 +1,25 @@
+% ==============================================================================
+% CHAPTER 8: CONCLUSIONS
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Conclusions}
+\endgroup
+
+\justifying
+
+This project successfully developed and evaluated the \textbf{Machine Learning-Based Software Project Analytics System}, an end-to-end framework connecting automated static code metrics extraction with supervised defect-risk prediction. By analyzing object-oriented metrics at the module level, the platform provides software engineering teams with actionable decision support to identify defect-prone components early in the development lifecycle.
+
+The machine learning pipeline was trained and evaluated on historical releases of the benchmark PROMISE jEdit repository. Preprocessing combining median imputation, logarithmic transformation on skewed metrics, and robust scaling effectively normalized features and handled extreme outliers without data leakage. Evaluated on the independent jEdit 4.3 test dataset ($N = 492$), CatBoost achieved the best overall performance with an ROC-AUC of $0.7768$, correctly detecting 7 of the 11 actual defective modules ($63.64\%$ recall) at a calibrated decision threshold of $\theta = 0.1151$. XGBoost achieved an ROC-AUC of $0.7719$, while Random Forest achieved $0.6821$.
+
+The system was deployed as a full-stack web application featuring a decoupled Django REST Framework backend and a responsive React frontend. The platform supports project ingestion via local ZIP uploads or remote GitHub repositories, multi-tiered static code analysis (Java AST, CKJM bytecode analysis, and Python AST), single-module risk scoring, batch CSV defect screening, and exportable quality reports.
+
+A key operational insight is that software defect prediction in mature codebases operates under severe class imbalance, with defects accounting for only $2.24\%$ of test modules. Prioritizing defect recall at a lowered decision threshold inherently increases false positives, yielding a nominal precision of $3.18\%$ for CatBoost. Accordingly, predicted risk scores serve as a practical triage advisory to optimize code reviews and testing allocation rather than as definitive defect guarantees.
+
+\clearpage

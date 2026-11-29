@@ -1,0 +1,28 @@
+% ==============================================================================
+% ABSTRACT
+% ==============================================================================
+
+\begingroup
+\titleformat{name=\chapter,numberless}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries\filcenter}
+  {}
+  {0pt}
+  {}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{18pt}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter*{Abstract}
+\endgroup
+\addcontentsline{toc}{chapter}{Abstract}
+
+\justifying
+
+Software quality has become a critical factor in modern software development as software systems continue to grow in size and complexity. Ensuring reliability, maintainability, and defect-free performance is increasingly challenging, and defects identified during the later stages of the Software Development Life Cycle (SDLC) often result in higher development costs, extended testing cycles, delayed project delivery, and reduced customer satisfaction. Therefore, software development organizations require intelligent techniques to identify defect-prone software modules at an early stage and improve overall software quality management.
+
+Software development teams commonly use static code analysis tools to extract software metrics such as Lines of Code (LOC), McCabe Cyclomatic Complexity, and object-oriented Chidamber and Kemerer (CK) metrics. While these conventional tools provide valuable insights into code complexity and structural issues, they only report current code measurements and do not predict the future defect proneness of software modules or provide intelligent decision support for software quality assessment.
+
+The proposed \textbf{Machine Learning-Based Software Project Analytics System} addresses this limitation by integrating automated software metrics extraction with machine learning-based defect prediction. Users can upload a software project as a ZIP archive or provide a public GitHub repository link. The system automatically detects the programming language, extracts software engineering metrics using static code analysis tools, preprocesses the data, and applies machine learning algorithms to predict defect-prone modules.
+
+In addition to module-level defect prediction, the system provides software quality analytics, project health assessment, risk analysis, and comprehensive report generation within a unified web-based platform. This predictive approach enables engineering teams to identify high-risk components early, prioritize testing and code reviews, reduce maintenance effort, and improve software reliability.
+
+\clearpage
+

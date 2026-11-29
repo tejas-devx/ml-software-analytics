@@ -1,0 +1,25 @@
+% ==============================================================================
+% LIST OF FIGURES
+% ==============================================================================
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+
+\begingroup
+\setlength{\cftbeforeloftitleskip}{0pt}
+\setlength{\cftafterloftitleskip}{18pt}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{16pt}{20pt}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\listfigurename}{List of Figures}
+\titleformat{name=\chapter,numberless}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries\filcenter}
+  {}
+  {0pt}
+  {}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{18pt}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\listoffigures
+\endgroup
+
+\clearpage

@@ -1,0 +1,380 @@
+% ==============================================================================
+% CHAPTER 3: SYSTEM ANALYSIS
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{System Analysis}
+\endgroup
+
+\justifying
+
+System analysis is a foundational phase in the Software Development Life Cycle (SDLC) and predictive software analytics, establishing the problem boundaries, data characteristics, empirical constraints, mathematical transformations, algorithmic requirements, and operational feasibility of the proposed system. Before architectural design and software implementation can commence, a comprehensive analysis of the target domain is essential to ensure that the system addresses real-world engineering bottlenecks effectively. In traditional software engineering, quality assurance practices rely heavily on post-release debugging or subjective code reviews, which are labor-intensive, error-prone, and incapable of scaling across large codebases. A machine learning-based approach offers a scalable, data-driven alternative, but its success hinges upon a thorough understanding of historical defect telemetry, feature distributions, collinearity, and classification challenges.
+
+In the context of the \textbf{Machine Learning-Based Software Project Analytics System}, system analysis fulfills several vital objectives:
+\begin{enumerate}
+    \item \textbf{Data Characterization:} Systematically examining benchmark software defect repositories to understand the structural properties, measurement scales, and statistical distributions of object-oriented source code metrics.
+    \item \textbf{Mathematical Preprocessing Formulation:} Formulating robust data cleaning, missing-value imputation, skewness compression, and non-parametric scaling strategies to ensure data integrity without introducing target leakage.
+    \item \textbf{Algorithmic Hypothesis Evaluation:} Investigating the theoretical working principles and inductive biases of diverse ensemble machine learning architectures (CatBoost, Random Forest, and XGBoost) to determine their suitability for tabular software metric data.
+    \item \textbf{Workflow Pipeline Engineering:} Structuring the end-to-end analytical pipeline connecting multi-channel repository ingestion, multi-tiered static metric extraction, feature alignment, model inference, and interactive dashboard reporting.
+    \item \textbf{Feasibility and Environmental Verification:} Assessing technical, economic, operational, ethical, and scheduling feasibility alongside specifying hardware and software operational requirements.
+\end{enumerate}
+
+\section{Analysis of Dataset}
+
+\subsection{About the Dataset}
+
+The empirical foundation of this project is based on the benchmark software defect repository from the \textbf{PROMISE Software Engineering Repository}, originally compiled and curated by Marian Jureczko and Diomidis Spinellis \cite{jureczko2010towards}. In empirical software engineering research, standardized benchmark repositories are indispensable because they establish shared, verifiable baselines that enable reproducible comparisons across disparate modeling techniques and analytical frameworks. The PROMISE repository provides standardized class-level object-oriented metrics paired with verified post-release defect counts extracted from widely utilized open-source Java applications.
+
+Specifically, the multi-version release corpus of \textbf{jEdit} is utilized as the primary experimental testbed. jEdit is a mature, full-featured, open-source programmer's text editor developed entirely in Java. It encompasses an extensive plugin architecture, a sophisticated syntax highlighting engine, multi-threaded text buffer management, and complex object-oriented design patterns. Because jEdit underwent continuous active development and architectural refinement across more than a decade, it exhibits the natural structural complexity, refactoring histories, and defect profiles characteristic of industrial software systems.
+
+The dataset records software quality at the class (module) level across five successive major releases: jEdit 3.2, jEdit 4.0, jEdit 4.1, jEdit 4.2, and jEdit 4.3. Each observation in the dataset corresponds to an individual Java class, characterized by static software engineering metrics spanning size, structural complexity, class cohesion, inter-module coupling, and inheritance depth. The target variable, \texttt{bug}, records the exact number of verified post-release defects mapped to each software module. These defect counts were established through rigorous historical mining of version control commit logs (SVN and CVS) and bug-tracking databases (such as Bugzilla and SourceForge issue trackers). By tracing bug-fixing commits and identifying the modified source code files, the PROMISE methodology links verified field defects to the specific software classes responsible for the failure, yielding dependable ground-truth labels for supervised machine learning.
+
+\subsection{Explore the Dataset}
+
+Exploratory Data Analysis (EDA) is a critical preliminary step in machine learning-based software analytics. In software engineering, raw metrics cannot be treated as generic tabular numbers; their statistical properties reflect the architectural patterns, developer behaviors, and evolutionary maturity of the underlying codebase. An exhaustive exploratory study was conducted across all five jEdit releases to uncover module volume progressions, defect rate shifts, metric distributions, and class boundary separation.
+
+In conventional machine learning experimentation, datasets are frequently partitioned into training and testing subsets using random sampling (such as standard randomized $k$-fold cross-validation or uniform 80/20 train/test splits). However, in software engineering analytics, random partitioning within a single release or across mixed releases is methodologically flawed:
+\begin{itemize}
+    \item \textbf{Intra-Release Data Snooping:} Software modules within the same release share common architectural frameworks, third-party libraries, development teams, and coding style conventions. When modules from the same version are randomly allocated to both training and test partitions, the model learns release-specific idiosyncratic artifacts rather than generalizable defect patterns, resulting in artificially inflated performance estimates.
+    \item \textbf{Temporal Look-Ahead Bias:} In practical software quality assurance, a defect prediction model must be trained on completed historical releases and deployed to evaluate upcoming, unreleased software versions. Random partitioning violates this chronological progression by using future data to predict past defects.
+\end{itemize}
+
+To enforce realistic evaluation and maintain strict scientific validity, a \textbf{temporal cross-release evaluation strategy} is adopted:
+\begin{itemize}
+    \item \textbf{Training and Cross-Validation Corpus:} Releases jEdit 3.2, 4.0, 4.1, and 4.2 are pooled to create a multi-release training corpus of 1,257 software modules. Hyperparameter optimization and model validation are performed across these four releases using Leave-One-Release-Out Cross-Validation (LORO-CV).
+    \item \textbf{Strictly Independent Test Dataset:} Release jEdit 4.3 (comprising 492 software modules) is held out as an unseen benchmark. The test dataset is strictly isolated from all feature selection, transformer fitting, and threshold tuning procedures.
+\end{itemize}
+
+Table \ref{tab:dataset_releases} summarizes the module volumes, clean module counts, defective module counts, and empirical defect prevalence across the five jEdit releases.
+
+\begin{table}[htbp]
+\centering
+\caption{Distribution of Modules and Defect Prevalence Across jEdit Releases}
+\label{tab:dataset_releases}
+\footnotesize
+\begin{tabularx}{\textwidth}{l *{4}{>{\raggedleft\arraybackslash}X}}
+\toprule
+\textbf{Release Version} & \textbf{Total Modules} & \textbf{Clean Modules} \newline ($bug=0$) & \textbf{Defective Modules} \newline ($bug \ge 1$) & \textbf{Defect Rate (\%)} \\
+\midrule
+jEdit 3.2 & 272 & 182 & 90 & 33.09\% \\
+jEdit 4.0 & 306 & 231 & 75 & 24.51\% \\
+jEdit 4.1 & 312 & 233 & 79 & 25.32\% \\
+jEdit 4.2 & 367 & 319 & 48 & 13.08\% \\
+\midrule
+\textbf{Training Corpus (Combined)} & \textbf{1,257} & \textbf{965} & \textbf{292} & \textbf{23.23\%} \\
+\midrule
+\textbf{jEdit 4.3 (Independent Test)} & \textbf{492} & \textbf{481} & \textbf{11} & \textbf{2.24\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A critical empirical observation from Table \ref{tab:dataset_releases} is the pronounced \textbf{distribution shift and severe class imbalance} in the independent test release (jEdit 4.3). While the training releases exhibit an average defect rate of 23.23\% (with individual release rates ranging from 13.08\% in jEdit 4.2 to 33.09\% in jEdit 3.2), the defect prevalence in the test release drops to just 2.24\% (11 defective modules out of 492 total modules).
+
+This sharp decline in defect prevalence reflects the natural lifecycle stabilization of mature software systems: as an open-source project matures across successive versions, architectural stabilization, extensive community defect triage, and automated regression testing progressively eliminate latent software bugs. However, from a machine learning perspective, this phenomenon introduces two critical methodological hurdles:
+\begin{enumerate}
+    \item \textbf{The Base Rate Fallacy:} When the prior probability (base rate) of the positive class is exceptionally low, standard classification metrics become highly deceptive. A naive majority-class classifier that blindly labels every software module as ``clean'' ($bug = 0$) achieves a misleadingly high classification accuracy of 97.76\% on jEdit 4.3, despite failing to identify a single defective module (yielding an operational recall of 0.0\%). In software quality assurance, where unaddressed bugs in production lead to system crashes, security vulnerabilities, and substantial remediation costs, an accuracy-driven model is operationally useless.
+    \item \textbf{Majority-Class Objective Dominance:} Standard loss functions (such as mean squared error or standard cross-entropy) treat misclassifications symmetrically. In an imbalanced environment where clean modules outnumber defective modules by a ratio of 44 to 1, gradient updates are dominated by clean instances, causing standard decision thresholds ($\theta = 0.50$) to produce near-zero defect recall.
+\end{enumerate}
+
+Consequently, exploratory data analysis confirms that conventional accuracy must be rejected as an evaluation criterion. Instead, model selection and performance assessment must prioritize threshold-independent Area Under the ROC Curve (ROC-AUC), precision, recall (sensitivity), F1-score, and cost-sensitive decision threshold calibration ($\theta < 0.50$) to ensure reliable detection of rare defective modules in real-world deployment.
+
+\section{Data Preprocessing}
+
+Data preprocessing is a foundational stage in machine learning-based software engineering analytics. Raw software metrics extracted from source code or historical repositories cannot be supplied directly to machine learning classifiers without systematic sanitization, structural alignment, and mathematical transformation. In software analytics, object-oriented metrics exhibit distinctive data-quality challenges: severe positive skewness spanning multiple orders of magnitude, wide disparities in measurement scales (ranging from count-based metrics such as Lines of Code to bounded ratio metrics such as Data Access Metric), structural missing values arising from static analysis boundary conditions, and heavy outlier concentrations produced by disproportionately large or complex classes.
+
+If left untreated, these characteristics distort the optimization objectives of machine learning algorithms, causing gradient-based estimators and distance metrics to be dominated by a few massive features while obscuring subtle structural patterns. To resolve these issues rigorously and prevent data leakage, a modular preprocessing pipeline is constructed using Scikit-learn transformers \cite{pedregosa2011scikit}. A fundamental methodological principle enforced throughout this pipeline is strict isolation between training and evaluation data: all imputation parameters (medians) and scaling parameters (medians and Interquartile Ranges) are computed exclusively on historical training releases and frozen before being applied symmetrically to independent test releases and live user-uploaded repositories.
+
+\subsection{Data Cleaning and Imputation}
+
+Data cleaning is essential for establishing data integrity prior to feature transformation and statistical modeling. In software metric extraction, data-quality anomalies frequently emerge from static code parsing constraints. For instance, abstract classes and interfaces may lack method implementations, utility classes with private constructors may have undefined method-level cohesion metrics, external library dependencies may be unresolvable at parse time, or division-by-zero conditions may occur when computing ratios (such as Lack of Cohesion in Methods or Cohesion Among Methods of Class for empty or single-method classes).
+
+Rather than discarding incomplete or anomalous records—which would introduce systematic selection bias by eliminating valid software components from the project analysis—the pipeline employs automated missing value imputation. Imputation is implemented using Scikit-learn's \texttt{SimpleImputer} configured with a median replacement strategy:
+\begin{equation}
+x_{\text{imputed}} = \text{Median}(X_{\text{train}})
+\label{eq:median_imputation}
+\end{equation}
+The median is deliberately selected over the arithmetic mean because software engineering metrics follow highly non-normal, heavy-tailed distributions. In distributions containing extreme outliers (such as God classes encompassing thousands of lines of code), the sample mean is heavily biased upward, which would distort imputed values for typical classes. The median provides a robust measure of central tendency (with a 50\% breakdown point), ensuring that imputed values accurately reflect typical module characteristics. To preserve experimental validity, the imputer is fitted strictly on the training partition ($X_{\text{train}}$) and subsequently applied to transform test instances and incoming user codebases without recalculation.
+
+In addition to missing value handling, an empirical feature redundancy and multicollinearity audit was conducted on the raw 20-metric PROMISE benchmark dataset. Bivariate correlation analysis identified severe collinearity between Weighted Methods per Class (\texttt{wmc}) and both Response for a Class (\texttt{rfc}) and Lines of Code (\texttt{loc}), as well as redundancy between Afferent Coupling (\texttt{ca}) and other coupling measures. To streamline the feature space, eliminate multicollinearity, and enhance model interpretability, \texttt{wmc} and \texttt{ca} were removed, yielding a non-redundant, canonical set of 18 software engineering metrics utilized across all subsequent analytical and prediction stages.
+
+\subsection{Analysis of Feature Variables and Transformations}
+
+The final analytical feature schema consists of 18 object-oriented and structural software engineering metrics, capturing complementary dimensions of software design quality:
+\begin{itemize}
+    \item \textbf{Coupling Metrics (Inter-Module Dependencies):} Coupling Between Objects (\texttt{cbo}), Response for a Class (\texttt{rfc}), and Efferent Coupling (\texttt{ce}). These metrics quantify the degree of inter-module dependency and invocation complexity. Classes with high coupling are tightly bound to other system components, making them significantly more susceptible to ripple-effect errors and defect propagation during maintenance.
+    \item \textbf{Cohesion Metrics (Single Responsibility Principle):} Lack of Cohesion in Methods (\texttt{lcom}), Henderson-Sellers Cohesion (\texttt{lcom3}), and Cohesion Among Methods of Class (\texttt{cam}). Cohesion measures the functional relatedness of methods and attributes within a class. Low cohesion (elevated \texttt{lcom} or \texttt{lcom3}) indicates that a class is performing disparate, uncoordinated responsibilities, which strongly correlates with defect proneness.
+    \item \textbf{Inheritance Metrics (Architectural Hierarchy):} Depth of Inheritance Tree (\texttt{dit}), Number of Children (\texttt{noc}), Inheritance Coupling (\texttt{ic}), Coupling Between Methods (\texttt{cbm}), and Measure of Functional Abstraction (\texttt{mfa}). These metrics capture the complexity of the inheritance hierarchy. While inheritance promotes code reuse, deeply nested hierarchies (\texttt{dit}) and extensive subclassing (\texttt{noc}) increase cognitive complexity and fault likelihood through inherited state dependencies.
+    \item \textbf{Size and Complexity Metrics (Internal Implementation):} Lines of Code (\texttt{loc}), Number of Public Methods (\texttt{npm}), Average Method Complexity (\texttt{amc}), Maximum Cyclomatic Complexity (\texttt{max\_cc}), and Average Cyclomatic Complexity (\texttt{avg\_cc}). These metrics evaluate volume and control-flow density. Methods with high cyclomatic complexity feature numerous branching pathways (decision points, loops, and conditional evaluations), exponentially expanding the testing state space and raising the probability of uncaught defects.
+    \item \textbf{Encapsulation and Composition Metrics:} Data Access Metric (\texttt{dam}, measuring the proportion of private/protected attributes relative to total attributes) and Measure of Aggregation (\texttt{moa}, counting user-defined complex data declarations). These indicators quantify information hiding and component composition.
+\end{itemize}
+
+An exhaustive statistical skewness assessment of the training corpus revealed that 14 of the 18 metrics exhibit extreme positive skewness, with coefficients substantially exceeding the standard symmetry threshold of 1.0. For example, \texttt{lcom} exhibited an extreme skewness coefficient of 16.46, \texttt{loc} exhibited a skewness of 11.04, and \texttt{noc} reached 9.37. This pronounced skewness reflects the empirical reality of software systems, which naturally comprise numerous small, straightforward classes and a small minority of exceptionally large, complex modules.
+
+To compress these long right-hand tails, stabilize feature variance, and prevent extreme values from dominating algorithm convergence, a natural logarithmic transformation is applied:
+\begin{equation}
+x_{\text{log}} = \ln(1 + x)
+\label{eq:log_transform}
+\end{equation}
+The $\ln(1 + x)$ formulation (implemented via \texttt{numpy.log1p}) is mathematically necessary because software engineering metrics frequently take on legitimate zero values (for instance, classes with zero children, zero afferent coupling, or zero inheritance depth). While standard $\ln(x)$ is undefined at zero ($\lim_{x \to 0^+} \ln(x) = -\infty$), $\ln(1 + x)$ smoothly maps zero to zero ($\ln(1 + 0) = 0$), preserving non-negativity and numerical stability. This transformation is applied to the 14 heavy-tailed metrics: \texttt{lcom}, \texttt{loc}, \texttt{noc}, \texttt{max\_cc}, \texttt{amc}, \texttt{npm}, \texttt{cbo}, \texttt{avg\_cc}, \texttt{rfc}, \texttt{moa}, \texttt{cbm}, \texttt{ce}, \texttt{ic}, and \texttt{dit}. In contrast, the remaining four metrics—\texttt{dam}, \texttt{mfa}, \texttt{cam}, and \texttt{lcom3}—are bounded ratio metrics operating natively within $[0, 1]$ with near-symmetric distributions (skewness coefficients of $-0.18$, $-0.22$, $0.69$, and $0.72$, respectively), where logarithmic transformation is neither mathematically warranted nor applied.
+
+Following logarithmic transformation, features still operate on heterogeneous scales. Standard z-score standardization ($z = (x - \mu)/\sigma$) relies on the sample mean ($\mu$) and standard deviation ($\sigma$). In software metric datasets, remaining extreme classes inflate both $\mu$ and $\sigma$, thereby compressing the vast majority of regular software modules into a narrow, uninformative band around zero. To overcome this limitation, features are normalized using \textbf{\texttt{RobustScaler}}, which centers each feature around its median ($Q_2$) and scales according to the Interquartile Range (IQR):
+\begin{equation}
+x_{\text{scaled}} = \frac{x_{\text{log}} - Q_2(x_{\text{log}})}{Q_3(x_{\text{log}}) - Q_1(x_{\text{log}})}
+\label{eq:robust_scaler}
+\end{equation}
+where $Q_1$ and $Q_3$ denote the 25th and 75th percentiles of the feature distribution, respectively. By scaling according to the central 50\% of the data, \texttt{RobustScaler} prevents severe outliers from distorting the feature space while preserving the distinctiveness of high-risk outlier classes for downstream machine learning classifiers.
+
+\subsection{Analysis of Class Variables}
+
+The target variable in the original jEdit defect repository is recorded as discrete integer bug counts ($\texttt{bug} \in \{0, 1, 2, \dots, n\}$), representing the verified number of post-release defects linked to each software module through bug-tracking repository mining. While regression models could theoretically predict exact defect numbers, predicting continuous bug counts on software modules is inherently noisy and offers limited actionable utility for engineering teams. In real-world software quality assurance, the primary practical objective is risk classification: determining whether a software module is defect-prone (requiring prioritized code inspection and intensive unit testing) or defect-free (safe for standard deployment workflows).
+
+Consequently, the defect prediction problem is formulated as a binary classification task:
+\begin{equation}
+y = \begin{cases}
+1, & \text{if } \texttt{bug} \ge 1 \quad (\text{Defect-Prone}) \\
+0, & \text{if } \texttt{bug} = 0 \quad (\text{Clean / Defect-Free})
+\end{cases}
+\label{eq:binary_target}
+\end{equation}
+
+A critical empirical finding of this analysis is the severe \textbf{class imbalance and cross-release distribution shift} observed between historical releases and the independent test release:
+\begin{itemize}
+    \item \textbf{Historical Training Corpus (jEdit 3.2, 4.0, 4.1, 4.2):} Encompasses 1,257 total software modules, comprising 965 clean modules (76.77\%) and 292 defect-prone modules (23.23\%), representing a defect ratio of approximately 1:3.3.
+    \item \textbf{Independent Test Release (jEdit 4.3):} Encompasses 492 software modules, comprising 481 clean modules (97.76\%) and only 11 defect-prone modules (2.24\%), representing a steep drop in defect prevalence to approximately 1:44.
+\end{itemize}
+
+This severe class imbalance and distribution shift reflect the natural stabilization of mature software systems, where later maintenance releases contain substantially fewer defects than early releases. However, this characteristic introduces the \textbf{base rate fallacy} in machine learning evaluation: a trivial majority-class classifier that blindly predicts every module as "clean" would achieve a deceptively high classification accuracy of 97.76\%, despite failing to detect a single defective module (yielding 0\% recall).
+
+Recognizing this operational challenge, standard classification accuracy is rejected as an evaluation metric. Instead, the analytical framework prioritizes threshold-independent Area Under the ROC Curve (ROC-AUC), precision, recall, and F1-score. Furthermore, this class distribution disparity directly informs the post-training decision threshold optimization conducted in Section 4.1.4, where custom decision thresholds ($\theta = 0.1151$ for CatBoost and $\theta = 0.1743$ for XGBoost) are established to optimize defect recall and ensure reliable identification of rare, defect-prone modules in production.
+
+\section{Data Visualization}
+
+Data visualization plays an indispensable role in machine learning-based software project analytics, serving as an empirical bridge between raw telemetry and predictive modeling. In complex software systems, object-oriented metrics interact across multiple dimensions; statistical summary tables alone cannot convey the nuanced collinear relationships, heavy tail distributions, and extreme class separation present across software releases. By transforming multidimensional source code measurements into visual representations, exploratory data visualization enables software engineers and data scientists to validate distributional assumptions, detect data-quality anomalies, identify collinear feature clusters, and empirically justify mathematical transformations and model architectural choices.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/correlation_heatmap.png}
+  \caption{Feature Correlation Matrix Heatmap of the 18 Software Metrics}
+  \label{fig:corr_heatmap}
+\end{figure}
+
+Figure \ref{fig:corr_heatmap} illustrates the pairwise Pearson correlation matrix across the canonical 18 software engineering metrics computed over the historical training corpus. The Pearson correlation coefficient $r_{xy} \in [-1, 1]$ quantifies the linear dependency between metric pairs:
+\begin{equation}
+r_{xy} = \frac{\sum_{i=1}^N (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^N (x_i - \bar{x})^2 \sum_{i=1}^N (y_i - \bar{y})^2}}
+\end{equation}
+Visual inspection of the heatmap reveals distinct structural metric clusters that align with software engineering design principles:
+\begin{itemize}
+    \item \textbf{Size and Complexity Collinearity Cluster:} A strong positive correlation cluster ($r > 0.70$) is evident among Lines of Code (\texttt{loc}), Response for a Class (\texttt{rfc}), Number of Public Methods (\texttt{npm}), and Coupling Between Objects (\texttt{cbo}). In object-oriented systems, as a class expands in code volume, it inevitably exposes more public methods and invokes external class methods, driving up invocation response sets.
+    \item \textbf{Internal Complexity Alignment:} Average Method Complexity (\texttt{amc}) and Cyclomatic Complexity metrics (\texttt{max\_cc} and \texttt{avg\_cc}) demonstrate moderate to strong positive correlations, reflecting that classes with high branching logic also exhibit higher average statement complexity per method.
+    \item \textbf{Orthogonality of Inheritance Metrics:} In contrast, Depth of Inheritance Tree (\texttt{dit}) and Number of Children (\texttt{noc}) exhibit near-zero correlation with size and complexity metrics. This confirms that inheritance depth represents an orthogonal architectural dimension that operates independently of class volume.
+\end{itemize}
+Identifying these collinear relationships provides empirical validation for the feature selection procedures described in Section 3.2.1 (pruning \texttt{wmc} and \texttt{ca}) and underscores the necessity of choosing tree-based ensemble algorithms that are resilient to multicollinearity.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/metric_distributions.png}
+  \caption{Metric Distribution and Skewness Across Historical Releases}
+  \label{fig:metric_distributions}
+\end{figure}
+
+Figure \ref{fig:metric_distributions} displays the empirical distribution profiles, spread, and skewness characteristics across consecutive historical releases of the jEdit corpus (jEdit 3.2 through 4.2). The visual profiles demonstrate that software engineering metrics follow pronounced power-law and log-normal distributions rather than Gaussian (normal) bell curves. 
+
+In software systems, this Pareto distribution is an established architectural reality: approximately 80\% of classes are small, cohesive utility modules or data structures with low complexity, while a small minority (5\% to 10\%) represent disproportionately massive classes (often termed ``God classes'' or ``Brain classes'') that encompass thousands of lines of code, dozens of branches, and deep invocation trees. These outlier classes produce extreme right-hand skewness coefficients---such as 16.46 for \texttt{lcom} and 11.04 for \texttt{loc}---spanning multiple orders of magnitude. 
+
+Observing this distribution behavior visually provides direct empirical justification for the two-stage mathematical transformation pipeline detailed in Section 3.2.2:
+\begin{enumerate}
+    \item Standard linear standardization ($z$-score scaling) is invalid because extreme outlier modules inflate the sample mean and standard deviation, artificially compressing 90\% of regular classes into a narrow, uninformative band around zero.
+    \item Applying the natural logarithmic transformation $x_{\text{log}} = \ln(1 + x)$ smoothly compresses these extended right-hand tails into manageable numeric scales, while \texttt{RobustScaler} normalizes the features relative to the median and Interquartile Range ($IQR = Q_3 - Q_1$), preserving the distinctiveness of high-risk outliers without distorting algorithm split criteria.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/class_imbalance.png}
+  \caption{Class Imbalance Distribution in jEdit 4.3 Test Dataset}
+  \label{fig:class_imbalance}
+\end{figure}
+
+Figure \ref{fig:class_imbalance} illustrates the severe class imbalance present within the independent jEdit 4.3 test dataset ($N = 492$). The visualization highlights the stark contrast between non-defective modules (481 clean classes, representing 97.76\% of the release) and defective modules (only 11 defect-prone classes, representing 2.24\% of the release). 
+
+This visual representation underscores the central operational challenge in production software defect prediction:
+\begin{itemize}
+    \item \textbf{Geometric Loss Distortion:} In standard supervised classification, default loss formulations compute misclassification penalties uniformly. When clean instances outnumber defective instances by 44 to 1, the optimization landscape is dominated by the majority class, causing predictive models to converge toward trivial majority-class boundaries.
+    \item \textbf{Operational Cost Asymmetry:} In software quality assurance, classification errors carry asymmetric operational consequences. A False Positive (flagging a clean class for inspection) incurs modest developer verification overhead, whereas a False Negative (failing to identify an actual defect) permits critical defects to escape into production releases.
+\end{itemize}
+Consequently, Figure \ref{fig:class_imbalance} visually demonstrates why conventional classification accuracy must be superseded by cost-sensitive threshold calibration ($\theta = 0.1151$ for CatBoost), Receiver Operating Characteristic (ROC-AUC) curves, and recall-oriented evaluation metrics.
+
+\section{Analysis of Architecture and Algorithms}
+
+Model architecture selection is a foundational consideration in machine learning-based software analytics. The choice of predictive algorithm must align with the mathematical and structural properties of software engineering data: tabular feature schemas, moderate observation counts ($N \approx 1,200$), non-linear interaction thresholds (for example, defect risk rising exponentially only when high coupling coincides with high cyclomatic complexity), and heavy feature collinearity.
+
+In preliminary architectural evaluations, alternative machine learning paradigms were investigated and determined to be suboptimal:
+\begin{itemize}
+    \item \textbf{Linear Classifiers (Logistic Regression, Linear SVM):} Linear models enforce a hyper-planar decision boundary that assumes additive, monotonic feature contributions. To model complex multi-attribute interactions, linear models require extensive manual combinatorial feature engineering, which is prone to overfitting and fails to generalize across releases.
+    \item \textbf{Deep Artificial Neural Networks (MLP):} Deep learning architectures require tens of thousands of training instances to optimize high-dimensional weight matrices effectively. On tabular software defect datasets with approximately 1,200 rows, deep networks overfit severely to training noise and lack an inductive bias for axis-aligned tabular split boundaries.
+\end{itemize}
+
+Consequently, ensemble decision tree architectures were selected as the primary algorithmic family. Decision trees are non-parametric, naturally model hierarchical interaction thresholds, remain invariant to monotonic feature scaling, and gracefully handle remaining collinearity. To determine the most robust predictive pipeline, three advanced ensemble frameworks representing complementary learning paradigms were shortlisted and analyzed:
+
+\subsection*{CatBoost Classifier}
+
+CatBoost \cite{prokhorenkova2018catboost} is an advanced gradient boosted decision tree framework developed by Yandex, engineered specifically to overcome target leakage and prediction shift in tabular machine learning. Its primary mathematical and architectural innovation is the implementation of \textbf{oblivious (symmetric) decision trees} as base learners.
+
+Unlike standard decision trees that evaluate disparate splitting criteria at each internal node, an oblivious tree evaluates the exact same splitting criterion (feature $f_k$ and threshold $\tau_k$) across all nodes at tree depth $d$. For a tree of depth $d$, this structural constraint yields an entirely balanced binary tree with exactly $2^d$ leaves:
+\begin{equation}
+\text{Leaf Index} = \sum_{j=0}^{d-1} 2^j \cdot \mathbb{I}(x_{f_j} > \tau_j)
+\end{equation}
+where $\mathbb{I}(\cdot)$ is the indicator function. This architectural symmetry serves as a powerful regularizer, mitigating variance, preventing trees from isolating individual noisy modules, and allowing the model to be evaluated via fast bitwise operations during real-time inference.
+
+Furthermore, CatBoost incorporates \textbf{ordered boosting}, a permutation-based approach that calculates pseudo-residuals using models trained strictly on preceding permutations of the dataset, effectively eliminating prediction shift. In our system, CatBoost minimizes the binary cross-entropy (log-loss) objective:
+\begin{equation}
+\mathcal{L}(y, \hat{p}) = -\frac{1}{N} \sum_{i=1}^N \left[ y_i \ln(\hat{p}_i) + (1 - y_i) \ln(1 - \hat{p}_i) \right] + \lambda \sum_{j=1}^{2^d} w_j^2
+\end{equation}
+where $\hat{p}_i = \sigma(F(\mathbf{x}_i))$ is the predicted defect probability. CatBoost was tuned with a shallow depth of $4$ and an $L_2$ regularization parameter of $\lambda = 9$. During operational deployment, modules are classified as high risk when $\hat{p}_i \ge \theta = 0.1151$, prioritizing defect recall for automated quality triage.
+
+\subsection*{Random Forest Classifier}
+
+Random Forest \cite{breiman2001random} is an ensemble learning method based on \textbf{bootstrap aggregating (bagging)} and the \textbf{random subspace method}. Rather than building trees sequentially to correct residuals, Random Forest constructs an ensemble of $B$ deep, independent decision trees in parallel:
+\begin{equation}
+\hat{p}(\mathbf{x}) = \frac{1}{B} \sum_{b=1}^B T_b(\mathbf{x})
+\end{equation}
+Each decision tree $T_b$ is trained on an independently drawn bootstrap sample $\mathcal{D}_b$ obtained by sampling $N$ instances from the training corpus with replacement (so that approximately 63.2\% of unique modules appear in each bootstrap sample, with the remaining 36.8\% serving as out-of-bag validation instances).
+
+At each candidate split node within a tree, Random Forest evaluates a random subset of $m \approx \sqrt{p}$ features (approximately 4 out of 18 metrics) rather than the entire feature space. This dual randomization strategy de-correlates the individual trees: if a single dominant metric (such as Lines of Code) has high predictive power, standard trees would consistently choose it as the root split, producing highly correlated trees. By forcing split candidates from random subspaces, individual trees capture diverse structural defect indicators (such as cohesion or inheritance depth), substantially reducing ensemble variance without increasing bias. In our implementation, Random Forest was configured with $B = 100$ estimators and a minimum leaf size constraint of \texttt{min\_samples\_leaf=5}.
+
+\subsection*{XGBoost Classifier}
+
+XGBoost (Extreme Gradient Boosting) \cite{chen2016xgboost} is a highly optimized, scalable gradient boosting framework that constructs an additive model of shallow decision trees sequentially:
+\begin{equation}
+\hat{y}_i^{(t)} = \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)
+\end{equation}
+Unlike conventional gradient boosting algorithms that rely solely on first-order gradient approximations, XGBoost optimizes a \textbf{second-order Taylor series expansion} of the objective loss function:
+\begin{equation}
+\mathcal{L}^{(t)} \approx \sum_{i=1}^N \left[ l(y_i, \hat{y}_i^{(t-1)}) + g_i f_t(\mathbf{x}_i) + \frac{1}{2} h_i f_t^2(\mathbf{x}_i) \right] + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2 + \alpha \sum_{j=1}^T |w_j|
+\end{equation}
+where $g_i = \partial_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)})$ represents the first-order gradient, $h_i = \partial^2_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)})$ represents the second-order Hessian, $T$ is the number of terminal leaves, and $w_j$ are the leaf output weights.
+
+By taking the derivative with respect to $w_j$, XGBoost computes the exact optimal leaf weight analytically:
+\begin{equation}
+w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}
+\end{equation}
+where $I_j$ is the instance set assigned to leaf $j$. The reduction in loss (split gain) for a candidate feature split is evaluated as:
+\begin{equation}
+\text{Gain} = \frac{1}{2} \left[ \frac{\left(\sum_{i \in I_L} g_i\right)^2}{\sum_{i \in I_L} h_i + \lambda} + \frac{\left(\sum_{i \in I_R} g_i\right)^2}{\sum_{i \in I_R} h_i + \lambda} - \frac{\left(\sum_{i \in I} g_i\right)^2}{\sum_{i \in I} h_i + \lambda} \right] - \gamma
+\end{equation}
+In our implementation, XGBoost was tuned with a shallow depth of $2$, a minimum child weight of $3$, $L_1$ lasso regularization $\alpha = 0.01$, and $L_2$ ridge regularization $\lambda = 1.0$, providing precise control over leaf variance on noisy software metric datasets.
+
+\section{Project Pipeline}
+
+The \textbf{Machine Learning-Based Software Project Analytics System} is structured as a decoupled, end-to-end analytical pipeline designed to translate unstructured software repositories and raw source code into actionable defect risk predictions and project health analytics. The pipeline coordinates five sequential processing stages:
+
+\begin{enumerate}
+    \item \textbf{Stage 1: Project Intake and Multi-Channel Ingestion:} The system supports flexible data entry points tailored for diverse developer workflows. Users can submit a software project as a compressed ZIP archive, provide a remote public GitHub repository URL for automated cloning via Git subprocesses, paste individual source code snippets for immediate single-module inspection, or upload pre-extracted tabular CSV metric datasets. Ingested archives and cloned repositories are unpacked into isolated temporary staging directories, and project source files are indexed by programming language.
+    
+    \item \textbf{Stage 2: Multi-Tiered Static Code Metric Extraction:} Once source files are indexed, the extraction subsystem executes a multi-tiered analysis engine:
+    \begin{itemize}
+        \item \textit{Java Source Code AST Parsing:} Utilizes Python's \texttt{javalang} library to parse Java source syntax trees, extracting structural counts, public method declarations, inheritance hierarchies, and control-flow branches.
+        \item \textit{Compiled Bytecode Analysis:} Executes CKJM-Extended 2.5 (\texttt{ckjm\_ext-2.5.jar}) backed by Apache BCEL 5.2 on compiled Java class files, accurately computing inter-class coupling and method response sets directly from bytecode instructions.
+        \item \textit{Procedural Metric Analysis:} Extracts procedural metrics (such as Lines of Code and McCabe cyclomatic complexity) across all parsed modules.
+    \end{itemize}
+    
+    \item \textbf{Stage 3: Feature Alignment, Transformation, and Scaling:} Extracted metric dictionaries are transformed into structured tabular matrices and aligned with the canonical 18-metric schema. The data is processed through the frozen preprocessing pipeline: missing or non-finite values are imputed via training-set medians, the 14 heavy-tailed count and complexity metrics are transformed via $x_{\text{log}} = \ln(1 + x)$, and features are normalized using \texttt{RobustScaler} relative to historical training IQRs ($Q_3 - Q_1$).
+    
+    \item \textbf{Stage 4: Machine Learning Defect Inference:} The normalized feature matrix is transferred to the deserialized CatBoost classification pipeline. The model computes a calibrated continuous defect probability $\hat{p}_i \in [0, 1]$ for each software class. By applying the locked decision threshold $\theta = 0.1151$, modules are classified into binary risk states (clean vs. defect-prone) and stratified into operational risk tiers (High Risk, Medium Risk, and Low Risk).
+    
+    \item \textbf{Stage 5: Quality Analytics, Dashboard Visualization, and Reporting:} The backend aggregates module-level risk scores into repository-wide analytics, computing the overall Project Health Score (scaled 0 to 100) based on high-risk module penalties. The React frontend visualizes the findings through interactive risk distribution charts, priority refactoring tables, and class-level metric breakdowns. Technical leads can export comprehensive PDF executive summary reports and CSV audit logs for formal quality reviews.
+\end{enumerate}
+
+Figure \ref{fig:system_pipeline} illustrates the complete end-to-end processing pipeline diagram, tracing the flow of data from repository intake and multi-tiered extraction through Scikit-learn preprocessing, model inference, and interactive dashboard reporting.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/system_pipeline.png}
+  \caption{End-to-End System Processing Pipeline Diagram}
+  \label{fig:system_pipeline}
+\end{figure}
+
+\section{Feasibility Analysis}
+Feasibility analysis is a fundamental preliminary investigation conducted during the system analysis phase of software engineering. Its primary objective is to evaluate whether a proposed system is practical, viable, and capable of being successfully developed, implemented, and sustained within identified organizational, technical, and resource constraints. By systematically analyzing technical, economic, operational, ethical, and scheduling dimensions prior to full-scale development, feasibility analysis enables software teams to identify potential risks early, avoid unnecessary resource expenditures, and confirm that the project objectives align with realistic implementation capabilities. In the context of the \textbf{Machine Learning-Based Software Project Analytics System}, the feasibility study investigates whether integrating automated static code analysis, machine learning defect prediction, and interactive web-based reporting represents an achievable, sustainable, and value-adding solution for software quality assurance.
+
+\subsection{Technical Feasibility}
+Technical feasibility evaluates whether the necessary technical resources, engineering tools, expertise, and computational infrastructure are available and capable of supporting the system's design, development, and operational requirements. It ensures that the chosen technologies are sufficiently mature, compatible, and capable of delivering the desired system performance.
+
+The proposed system demonstrates high technical feasibility through its carefully selected and widely adopted technology stack. The backend is implemented in Python 3.11+ using the Django REST Framework, providing a robust architecture for RESTful API service orchestration, request routing, and file handling. Machine learning capabilities are supported by established data science libraries, including Scikit-learn, CatBoost, and XGBoost, which offer efficient, production-grade implementations of ensemble and gradient-boosted decision trees. Data ingestion, tabular restructuring, and numerical transformations are performed reliably using Pandas and NumPy.
+
+For static metric extraction, the system utilizes proven, standardized tools including the Java abstract syntax tree parser (\texttt{javalang}) and established bytecode analysis utilities (\texttt{ckjm\_ext-2.5.jar} combined with Apache BCEL 5.2). These tools accurately extract procedural metrics and Chidamber-Kemerer (CK) object-oriented metrics directly from source files and compiled class binaries. On the client side, the user interface is developed using React 19, Vite, and Tailwind CSS, providing a fast, modular, and reactive presentation layer. Computationally, the trained models and metric extraction pipelines operate efficiently on standard multi-core commodity CPU hardware without requiring specialized GPU accelerators, making the system technically viable on typical developer workstations and standard server environments.
+
+\subsection{Economic Feasibility}
+Economic feasibility assesses the financial practicality of developing, deploying, and operating the proposed system. It examines whether the anticipated benefits of the project justify the required investments and whether the system can be constructed and maintained using available financial and organizational resources without incurring excessive or unmanageable costs.
+
+The economic feasibility of this project is exceptionally sound because the entire software analytics platform is developed using open-source, permissive-license technologies, including MIT, Apache 2.0, and BSD-licensed frameworks and libraries. Consequently, the project incurs zero licensing fees for operating systems, development environments, machine learning toolkits, or static analysis software. Furthermore, because the application does not rely on proprietary commercial software inspection tools or paid third-party API subscriptions, ongoing operational costs are minimized.
+
+Deploying and running the system requires only standard computing hardware or low-cost virtual hosting resources rather than expensive dedicated servers. From an organizational perspective, the system delivers tangible economic benefits by automating metric extraction and identifying defect-prone software modules during early development stages. Early defect detection significantly reduces the substantial costs, extended engineering labor, and regression overhead typically associated with diagnosing and fixing bugs during late testing phases or post-deployment operations.
+
+\subsection{Operational Feasibility}
+Operational feasibility examines how effectively the proposed software addresses user requirements and solves operational problems within real-world working environments. It evaluates whether end users—including developers, software quality assurance engineers, project managers, and students—can easily learn, operate, adopt, and integrate the system into their everyday software development workflows.
+
+The system exhibits strong operational feasibility by bridging the gap between raw code metrics and actionable quality insights. Traditional static analysis tools often generate extensive, low-level metric listings that require substantial manual effort and specialized statistical expertise to interpret. In contrast, the proposed platform simplifies the entire workflow through automated input channels, allowing users to upload a software project as a ZIP archive, provide a public GitHub repository link, test individual source code snippets, or evaluate tabular CSV metric datasets.
+
+Once submitted, the system automatically coordinates file parsing, feature transformation, and machine learning defect screening without requiring complex configuration steps. The interactive web dashboard presents the analytical findings through clear visual charts, classified defect risk tiers (High, Medium, and Low risk), project health indicators, and structured, exportable quality reports. By translating complex machine learning predictions into intuitive, actionable refactoring and testing suggestions, the platform enables engineering teams to quickly prioritize testing resources on high-risk modules, ensuring rapid user adoption and high operational utility.
+
+\subsection{Ethical and Social Feasibility}
+Ethical and social feasibility evaluates whether the proposed system conforms to ethical standards, respects user privacy and intellectual property, and produces positive social and professional impacts without enabling unfair or punitive workplace practices.
+
+The platform is designed strictly as an assistive decision-support tool intended to aid software engineering teams in identifying defect-prone areas of a codebase, rather than serving as an automated replacement for human engineering expertise or peer code reviews. To maintain ethical integrity, defect predictions and quality health scores are calculated exclusively on structural code properties—such as coupling, complexity, inheritance depth, and cohesion—and represent module-level maintenance indicators rather than evaluations of individual developer competence. Furthermore, user privacy and intellectual property are rigorously safeguarded: uploaded source code archives and cloned repositories are processed within isolated temporary workspaces and can be securely purged upon request, ensuring that proprietary source code is protected against unauthorized persistence or leakage.
+
+\subsection{Schedule Feasibility}
+Schedule feasibility determines whether the project's planned tasks, development phases, and deliverables can be realistically accomplished and integrated within the designated project timeframe and academic deadlines.
+
+The project schedule was organized using a modular, phased development strategy to ensure steady progress and timely completion. The development timeline was partitioned into systematic stages: domain literature review and environment setup; dataset exploration and preprocessing using the Promise jEdit defect repository; machine learning model selection, cross-validation, and classification threshold optimization; backend metric extraction engine development and API integration; frontend React dashboard implementation and interactive data visualization; and final system verification, audit, and documentation. Each phase maintained clear milestones, ensuring the integrated analytics platform was fully realized and validated within the allocated academic schedule.
+
+\section{System Environment and Data Processing}
+The system environment and data processing pipeline constitute the operational foundation of the \textbf{Machine Learning-Based Software Project Analytics System}. In software engineering, the system environment defines the comprehensive ecosystem of hardware infrastructure, operating system platforms, programming languages, development frameworks, scientific libraries, databases, and utility tools required to build, train, deploy, and maintain the software. Concurrently, data processing establishes the systematic sequence of operations through which raw software artifacts—ranging from uncompiled source code files and version control repositories to historical metric benchmarks—are received, verified, mathematically transformed, and channeled into machine learning inference engines. Together, the system environment and data processing workflows ensure that the analytics platform functions with high computational efficiency, reproducibility, and analytical precision.
+
+\subsection{Software Environment}
+The software environment encompasses the multi-tiered software stack, runtime environments, and analytical toolchains utilized across the system's development, training, and operational deployment:
+\begin{itemize}
+    \item \textbf{Operating System:} The system supports both Windows 11 (64-bit) for local development and workstation experimentation, and Linux (Ubuntu 22.04 LTS compatible) for production server deployment. Both environments provide stable process management, native multi-threading, and POSIX-compliant script execution for automated repository extraction.
+    \item \textbf{Primary Programming Language:} Python 3.11+ serves as the core programming language for the backend analytical service. Python was selected due to its mature data science ecosystem, comprehensive support for Abstract Syntax Tree (AST) manipulation, seamless inter-process communication, and extensive machine learning library support.
+    \item \textbf{Backend Web Framework:} The backend architecture is built on Django 5.x / 6.x and the Django REST Framework (DRF). DRF manages RESTful API endpoints, request serialization, multipart file upload handling for project archives, background task coordination, and structured JSON data exchange with the presentation layer.
+    \item \textbf{Database and Storage Layer:} A lightweight relational database (SQLite during development and testing, with architectural support for PostgreSQL in multi-user deployments) manages project metadata, analysis histories, and defect prediction logs. Source code archives are processed in isolated filesystem staging directories with automated cleanup routines.
+    \item \textbf{Data Processing and Scientific Libraries:} Pandas and NumPy provide high-performance tabular data manipulation, DataFrame restructuring, missing-value imputation, and matrix computations. Scikit-learn supplies data preprocessing transformers (including \texttt{RobustScaler}), cross-validation utilities, classification metrics, and threshold evaluation pipelines.
+    \item \textbf{Machine Learning Frameworks:} CatBoost and XGBoost serve as the primary gradient-boosted decision tree algorithms. These algorithms provide robust handling of tabular feature interactions, high classification accuracy on imbalanced software defect distributions, and native regularization against overfitting. Model serialization is managed via Joblib, enabling trained pipelines and decision thresholds to be persisted as compact binary artifacts for rapid, sub-second inference.
+    \item \textbf{Static Analysis and Bytecode Tools:} Java Development Kit (JDK 17+ with \texttt{javac}) enables bytecode compilation when full class analysis is executed. Static metric extraction is powered by CKJM Extended 2.5 (\texttt{ckjm\_ext-2.5.jar}) and Apache BCEL 5.2 (Byte Code Engineering Library) for compiled Java classes, alongside \texttt{javalang} 0.13.0 for direct Python-based Java AST parsing and Python's built-in \texttt{ast} module for procedural metric extraction.
+    \item \textbf{Frontend Presentation Stack:} The client interface is implemented in React 19 using Vite as the next-generation build tool and development server. Visual styling is structured using Tailwind CSS for a responsive, modern design system, accompanied by Lucide-React and Heroicons for interactive UI indicators.
+\end{itemize}
+
+\subsection{Hardware Environment}
+Because the machine learning pipeline is designed around tabular software metrics (18 structured numerical features per software module) rather than high-dimensional image or raw text deep learning architectures, the system does not require specialized GPU accelerators. Standard commodity multi-core 64-bit processors provide sufficient computational throughput for concurrent AST parsing, feature scaling, and ensemble tree inference:
+\begin{itemize}
+    \item \textbf{Processor:} Multi-core 64-bit CPU (Intel Core i5/i7 or AMD Ryzen 5/7, 2.5 GHz or higher, minimum 4 physical cores and 8 threads) to support parallel repository file parsing and concurrent client request processing.
+    \item \textbf{Memory (RAM):} 8 GB minimum (16 GB recommended) to accommodate in-memory extraction of repository ZIP archives, concurrent DataFrame transformations, and browser-based data visualizations.
+    \item \textbf{Storage:} Minimum 5 GB available high-speed Solid-State Drive (SSD) storage to stage uploaded software repositories, host pre-trained model artifacts, store generated reports, and maintain temporary execution workspaces.
+    \item \textbf{Display Resolution:} Recommended $1920 \times 1080$ pixels (minimum $1366 \times 768$ pixels) for optimal rendering of analytics dashboards, metric distribution plots, and risk breakdown tables.
+\end{itemize}
+
+\subsection{Data Processing}
+Data processing is a critical component of machine learning-based software project analytics. Raw software artifacts and source code files cannot be passed directly to predictive models; they exhibit extreme variability in size, skewed metric distributions, differing measurement scales, and severe class imbalance. Systematic data processing bridges the gap between raw source code and reliable machine learning predictions through seven structured stages supported by the system implementation:
+
+\begin{enumerate}
+    \item \textbf{Receiving and Ingesting Project Data:} The system ingests software project data through multiple flexible entry points: uploading a ZIP archive of project source code, providing a remote public GitHub repository URL for automated cloning, submitting single-module code snippets for interactive risk calculation, or uploading pre-extracted tabular CSV metric datasets. Ingested archives are unpacked into temporary staging directories, and project source files are indexed by language extension.
+    
+    \item \textbf{Examining Dataset Structure and Metric Extraction:} For uploaded source code, the system parses each source file using static AST analyzers (\texttt{javalang}) and bytecode analyzers (CKJM Extended with Apache BCEL) to extract 18 software engineering metrics per module. In the benchmark training phase, the system loads historical releases of the Promise jEdit dataset (jEdit 3.2, 4.0, 4.1, 4.2, and 4.3), verifying the structural integrity of the 18 predictor metrics alongside the post-release defect target variable (\texttt{bug}).
+    
+    \item \textbf{Handling Missing Values and Data-Quality Issues:} Software metric extractions can encounter undefined values (for example, lack of method-level cohesion metrics in empty classes or divide-by-zero anomalies in ratio calculations). The data processing pipeline resolves missing or non-finite values using median imputation computed strictly from training distributions, preventing data leakage and ensuring mathematical consistency during inference.
+    
+    \item \textbf{Preparing and Transforming Data for Analysis:} As identified during exploratory data analysis, software metrics such as Lines of Code (LOC) and McCabe cyclomatic complexity follow heavy-tailed, highly skewed distributions. To stabilize variance and compress extreme right-hand outliers without discarding valid data, the system applies a natural logarithmic transformation $x_{\text{log}} = \ln(1 + x)$. Following logarithmic transformation, features are normalized using \texttt{RobustScaler}, which centers and scales data based on the Interquartile Range (IQR, 25th to 75th percentiles): $x_{\text{scaled}} = (x_{\text{log}} - Q_2) / (Q_3 - Q_1)$. This scaling methodology ensures that extreme class sizes or outlier complexity values do not distort the feature space.
+    
+    \item \textbf{Selecting and Aligning Features for Machine Learning:} The predictive pipeline strictly aligns input data with the canonical 18 object-oriented Chidamber-Kemerer and procedural metrics established during model training: DIT, NOC, CBO, RFC, LCOM, CE, NPM, LCOM3, LOC, DAM, MOA, MFA, CAM, IC, CBM, AMC, Max\_CC, and Avg\_CC. For CSV uploads, the system validates column headers and alerts users to missing attributes; for live repository scans, the extraction engine automatically formats extracted metrics into this canonical feature vector.
+    
+    \item \textbf{Passing Processed Data to Prediction Components:} The normalized feature matrix is transferred to the deserialized CatBoost and XGBoost classification models. Because software engineering datasets exhibit severe class imbalance (e.g., only 2.24\% defective modules in jEdit 4.3), standard 0.5 decision thresholds fail to detect critical defects. The inference engine applies empirically calibrated decision thresholds ($\theta = 0.1151$ for CatBoost and $\theta = 0.1743$ for XGBoost) optimized during training to prioritize defect recall (achieving 63.64\% recall on the unseen jEdit 4.3 test benchmark, correctly detecting 7 of the 11 defects) to generate calibrated defect probabilities and binary risk labels.
+    
+    \item \textbf{Using Resulting Outputs for Software Project Analysis:} The analytical outputs are presented through the interactive React dashboard to provide actionable decision support. Software modules are classified into three distinct risk tiers: High Risk (predicted defect-prone with elevated probability), Medium Risk (borderline structural complexity), and Low Risk (clean, well-modularized components). The system aggregates these classifications into an overall Project Health Score, highlights priority refactoring targets (such as modules with excessive coupling or lack of cohesion), and generates downloadable executive PDF and CSV summary reports to guide targeted testing and code reviews.
+\end{enumerate}
+
+\clearpage

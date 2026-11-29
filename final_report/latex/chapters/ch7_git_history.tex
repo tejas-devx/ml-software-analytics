@@ -1,0 +1,72 @@
+% ==============================================================================
+% CHAPTER 7: GIT HISTORY
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Git History}
+\endgroup
+
+\justifying
+
+Modern software engineering relies on distributed version control systems to ensure code traceability, continuous integration, regression tracking, and collaborative development. This chapter presents the version control strategy, branching workflow, and documented commit history for the \textbf{Machine Learning-Based Software Project Analytics System} repository.
+
+\section{Version Control Strategy and Workflow}
+
+The project repository was maintained on Git using structured feature-driven commits adhering to the Conventional Commits specification. Development progressed through systematic phases:
+\begin{enumerate}
+    \item \textbf{Initialization and Infrastructure Setup:} Repository bootstrapping, virtual environment configuration, and foundational dependency tracking.
+    \item \textbf{Decoupled Framework Scaffolding:} Simultaneous initialization of the Django backend and React/Vite frontend with CORS middleware and health-check monitoring.
+    \item \textbf{Data Modeling and Database Architecture:} Creation of Django ORM models (\texttt{Project}, \texttt{AnalysisRun}, \texttt{SoftwareModule}, \texttt{SoftwareMetric}) with relational integrity constraints.
+    \item \textbf{Machine Learning Pipeline and Validation:} Integration of the PROMISE jEdit benchmark datasets, Scikit-learn preprocessing pipelines, CatBoost model training, and threshold calibration.
+    \item \textbf{Parser Engineering and Analysis Services:} Implementation of Java AST parsers, CKJM-extended JAR integration, Python AST parsing, and archive upload handlers.
+    \item \textbf{Frontend Analytics Workspace:} Construction of responsive React views including the Dashboard, Project Input, Metrics Explorer, Interactive Predictor, CSV Batch Analyzer, and Reports Hub.
+\end{enumerate}
+
+\section{Commit History and Development Milestones}
+
+Table \ref{tab:git_commits} documents the chronological progression of primary Git commits in the repository.
+
+\begin{table}[htbp]
+\centering
+\caption{Chronological Repository Commit History and Milestones}
+\label{tab:git_commits}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Commit Hash} & \textbf{Author} & \textbf{Commit Message and Description} \\
+\midrule
+\texttt{3d9c733} & tejas200304 & \texttt{chore: initial project skeleton}\\
+& & Initialized project directory structure, \texttt{.gitignore}, and initial environment files. \\
+\addlinespace
+\texttt{7313fd9} & tejas200304 & \texttt{feat: Phase 2 --- Django + DRF +}\allowbreak \texttt{ CORS backend, React + Vite + Tailwind}\allowbreak \texttt{ frontend, health-check integration}\\
+& & Established backend REST API scaffolding and React single-page application foundation. \\
+\addlinespace
+\texttt{70c4dcf} & tejas200304 & \texttt{feat: Phase 3 --- Project, AnalysisRun,}\allowbreak \texttt{ SoftwareModule, SoftwareMetric models}\allowbreak \texttt{ with constraints, admin, and tests}\\
+& & Implemented database schema, ORM entity constraints, admin views, and unit test suites. \\
+\addlinespace
+\texttt{6187307} & tejas200304 & \texttt{chore: verify Colab notebook round-trip}\\
+& & Validated model training procedures and Jupyter notebook compatibility for cloud execution. \\
+\addlinespace
+\texttt{c313f21} & tejas200304 & \texttt{chore: add raw defect dataset (pending inspection)}\\
+& & Ingested raw PROMISE software defect prediction CSV datasets into repository storage. \\
+\addlinespace
+\texttt{79e5388} & tejas200304 & \texttt{feat: F1 - app shell, routing, API client, base UI components}\\
+& & Constructed the frontend application layout, sidebar navigation, Axios client, and UI cards. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/git_history_graph.png}
+  \caption{Chronological Git Development Timeline and Milestones}
+  \label{fig:git_history_graph}
+\end{figure}
+
+\clearpage

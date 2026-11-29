@@ -1,0 +1,26 @@
+% ==============================================================================
+% CHAPTER 1: INTRODUCTION
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Introduction}
+\endgroup
+
+\justifying
+
+Software quality is a fundamental requirement in modern software engineering as applications continuously expand in size, structural complexity, and operational criticality. Modern development environments face compressed delivery timelines and frequent releases, increasing the likelihood of architectural degradation and latent defects. Detecting and resolving defects during late testing phases or after production deployment results in significantly higher remediation costs, extended testing cycles, and potential operational disruption \cite{jureczko2010towards}. Consequently, software development organizations require proactive, automated approaches to identify defect-prone modules early in the Software Development Life Cycle (SDLC).
+
+Development teams conventionally rely on manual code reviews and static code analysis tools to evaluate codebase health. Static analyzers compute quantitative structural metrics such as Lines of Code (LOC), McCabe Cyclomatic Complexity \cite{mccabe1976complexity}, and object-oriented Chidamber and Kemerer (CK) metrics \cite{chidamber1994metrics}. While these measurements offer useful insights into code size, coupling, and modular complexity, traditional tools rely primarily on heuristic thresholds. They cannot model complex multi-metric interactions, predict the future defect proneness of software components, or provide forward-looking decision support to prioritize verification activities.
+
+To overcome these limitations, this project presents the \textbf{Machine Learning-Based Software Project Analytics System}. The platform bridges automated static code analysis and supervised machine learning to provide predictive software quality analytics. Users can analyze software repositories provided as ZIP archives or public GitHub repository links. The system automatically inspects the project structure, extracts software metrics across classes and modules, applies robust preprocessing, and uses trained machine learning classifiers to estimate defect-risk scores for individual modules. Rather than guaranteeing defect discovery, the models provide probabilistic risk assessments based on historical software defect patterns.
+
+The primary objective of the system is to assist developers, quality assurance engineers, and project managers in making informed, risk-aware decisions. By consolidating module-level defect risk predictions, codebase health summaries, and interactive analytical views into a unified web-based interface, the platform helps engineering teams identify high-risk components early. This enables targeted code reviews, optimized testing resource allocation, reduced long-term maintenance overhead, and overall improvement in software product reliability.
+
+\clearpage
+

@@ -1,0 +1,185 @@
+% ==============================================================================
+% CHAPTER 2: SUPPORTING LITERATURE
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Supporting Literature}
+\endgroup
+
+\justifying
+
+Software defect prediction is an established research domain within empirical software engineering. Over the past three decades, research has progressed from simple correlation studies of software metrics to sophisticated ensemble machine learning models and explainable artificial intelligence. This chapter provides a review of foundational literature and contemporary studies directly informing this project.
+
+\section{Literature Review}
+
+\subsection*{Paper 1: A Novel Approach to Improve Software Defect Prediction Accuracy Using Machine Learning}
+
+The study titled \textit{A Novel Approach to Improve Software Defect Prediction Accuracy Using Machine Learning} by Mehmood et al. (2023) \cite{paper1_defect_prediction_2023}, published in \textit{IEEE Access}, explored methodologies to enhance defect prediction accuracy across software architectures. The study emphasized early defect screening to reduce software development costs. The authors evaluated publicly available NASA defect datasets (such as KC1, JM1, and PC1) comprising McCabe cyclomatic complexity measures and Chidamber \& Kemerer (CK) object-oriented metrics, including Lines of Code (LOC), Coupling Between Objects (CBO), Response for a Class (RFC), and Lack of Cohesion in Methods (LCOM).
+
+The primary focus of the methodology was heuristic feature selection prior to model training to eliminate redundant software metrics. By training multiple supervised classifiers—including Logistic Regression, Decision Trees, and Naive Bayes—the research demonstrated that metric dimensionality reduction improved classification accuracy while decreasing computational training overhead. The study concluded that data preprocessing and feature pruning are essential for reliable defect prediction. Table \ref{tab:summary_paper1} summarizes this study.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Paper 1: Mehmood et al. (2023)}
+\label{tab:summary_paper1}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+Field & Details \\
+\midrule
+Title & A Novel Approach to Improve Software Defect Prediction Accuracy Using Machine Learning \\
+\addlinespace
+Author and Year & Iqra Mehmood et al. (2023) \cite{paper1_defect_prediction_2023} \\
+\addlinespace
+Research Focus & Improving software defect prediction accuracy through heuristic feature selection on software metric datasets \\
+\addlinespace
+Methodology & Evaluated NASA defect repositories (KC1, JM1, PC1) using filter-based feature selection prior to training standard classifiers (LR, DT, NB) \\
+\addlinespace
+Key Findings & Feature pruning eliminates redundant and collinear metrics, reducing training overhead and improving baseline classification accuracy \\
+\addlinespace
+Limitations / Gap & Evaluated solely on isolated, pre-extracted benchmark CSV files without integration into source code parsers or developer workflows \\
+\addlinespace
+Relevance to Project & Informs the data preprocessing and feature engineering workflow of our proposed system \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Paper 2: Software Defect Prediction Using an Intelligent Ensemble-Based Model}
+
+The research titled \textit{Software Defect Prediction Using an Intelligent Ensemble-Based Model} by Ali et al. (2024) \cite{paper2_ensemble_defect_2024}, published in \textit{IEEE Access}, addressed the limitations of individual machine learning models when generalizing across heterogeneous software projects. Individual classification algorithms often suffer from high variance or sensitivity to class imbalance on skewed software datasets. To overcome these challenges, the authors proposed an intelligent ensemble-based defect prediction framework.
+
+The methodology combined multiple classifiers using bagging, boosting, and stacking strategies across PROMISE software engineering repositories. The ensemble models achieved superior stability, reduced classification error, and improved Receiver Operating Characteristic (ROC-AUC) performance compared to individual baseline classifiers. The findings showed that gradient-boosted decision trees effectively capture non-linear relationships among software metrics, motivating our evaluation of Random Forest, XGBoost, and CatBoost. Table \ref{tab:summary_paper2} summarizes this study.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Paper 2: Ali et al. (2024)}
+\label{tab:summary_paper2}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+Field & Details \\
+\midrule
+Title & Software Defect Prediction Using an Intelligent Ensemble-Based Model \\
+\addlinespace
+Author and Year & Misbah Ali et al. (2024) \cite{paper2_ensemble_defect_2024} \\
+\addlinespace
+Research Focus & Addressing high variance and generalization errors in software defect prediction across heterogeneous repositories \\
+\addlinespace
+Methodology & Implemented ensemble frameworks combining bagging, boosting, and stacking across PROMISE software engineering datasets \\
+\addlinespace
+Key Findings & Gradient boosting and ensemble architectures consistently outperform isolated baseline classifiers in stability and ROC-AUC \\
+\addlinespace
+Limitations / Gap & Focused primarily on theoretical model evaluation without an end-to-end deployment architecture or interactive user interface \\
+\addlinespace
+Relevance to Project & Motivates the comparative evaluation and deployment of ensemble models (Random Forest, XGBoost, and CatBoost) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Paper 3: Analysis of Feature Selection Methods in Software Defect Prediction Models}
+
+The study titled \textit{Analysis of Feature Selection Methods in Software Defect Prediction Models} by Ali et al. (2023) \cite{paper3_feature_selection_2023}, published in \textit{IEEE Access}, conducted an empirical comparison of filter, wrapper, and embedded feature selection techniques applied to defect prediction datasets. Software engineering repositories often contain many metrics that exhibit strong collinearity, such as correlations between lines of code and coupling metrics.
+
+The research analyzed the performance of Correlation-based Feature Selection (CFS), Principal Component Analysis (PCA), and Recursive Feature Elimination (RFE) across diverse object-oriented project corpora. The experimental findings revealed that while dimensionality reduction removes noise, retaining a cohesive, domain-grounded metric suite (such as the 18 CK metrics) yields the most stable cross-release generalization. The authors observed that handling skewed distributions via mathematical transformations is often more effective than arbitrary feature deletion, directly validating our data preprocessing approach. Table \ref{tab:summary_paper3} summarizes this study.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Paper 3: Ali et al. (2023)}
+\label{tab:summary_paper3}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+Field & Details \\
+\midrule
+Title & Analysis of Feature Selection Methods in Software Defect Prediction Models \\
+\addlinespace
+Author and Year & Misbah Ali et al. (2023) \cite{paper3_feature_selection_2023} \\
+\addlinespace
+Research Focus & Systematic comparative analysis of filter, wrapper, and embedded feature selection methods on object-oriented defect data \\
+\addlinespace
+Methodology & Evaluated Correlation-based Feature Selection (CFS), PCA, and Recursive Feature Elimination (RFE) across diverse defect datasets \\
+\addlinespace
+Key Findings & Transforming skewed metric distributions preserves domain knowledge better than elimination; retaining a cohesive CK metric suite gives stable generalization \\
+\addlinespace
+Limitations / Gap & Did not investigate decision threshold calibration under severe class imbalance \\
+\addlinespace
+Relevance to Project & Validates our data preprocessing strategy of applying logarithmic transformation on skewed metrics rather than discarding features \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Paper 4: Software Defects Identification: Results Using Machine Learning and Explainable Artificial Intelligence Techniques}
+
+The investigation titled \textit{Software Defects Identification: Results Using Machine Learning and Explainable Artificial Intelligence Techniques} by Begum et al. (2023) \cite{paper4_xai_defects_2023}, published in \textit{IEEE Access}, addressed the "black-box" nature of complex machine learning models in software analytics. Although gradient boosting algorithms deliver superior predictive accuracy, their adoption by software developers is often hindered by a lack of interpretability. Developers need to understand why a specific software component has been flagged as high risk.
+
+The study integrated Explainable Artificial Intelligence (XAI) frameworks—specifically SHAP and LIME—with gradient-boosted decision trees trained on PROMISE defect datasets. The results showed that tree-based algorithms consistently outperform linear models and that feature attribution techniques effectively identify primary defect drivers, such as excessive cyclomatic complexity and tight object coupling. This study underscored the value of combining machine learning risk scores with transparent class-level metric breakdowns. Table \ref{tab:summary_paper4} summarizes this study.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Paper 4: Begum et al. (2023)}
+\label{tab:summary_paper4}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+Field & Details \\
+\midrule
+Title & Software Defects Identification: Results Using Machine Learning and Explainable AI Techniques \\
+\addlinespace
+Author and Year & Momotaz Begum et al. (2023) \cite{paper4_xai_defects_2023} \\
+\addlinespace
+Research Focus & Resolving the black-box dilemma in defect prediction by combining explainable AI with machine learning classifiers \\
+\addlinespace
+Methodology & Evaluated tree-based gradient boosting models paired with SHAP and LIME feature attribution methods on PROMISE defect benchmarks \\
+\addlinespace
+Key Findings & Gradient boosting yields high prediction accuracy, and feature attribution methods highlight complexity and coupling as leading defect drivers \\
+\addlinespace
+Limitations / Gap & High computational overhead for local explanations; no automated repository scanning or real-time developer interface \\
+\addlinespace
+Relevance to Project & Demonstrates the importance of coupling machine learning risk scores with transparent, class-level metric breakdowns \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace*{17cm}
+\section{Literature Review Summary}
+
+A comparative summary of the reviewed literature is presented in Table \ref{tab:literature_summary}.
+
+\begin{table}[H]
+\centering
+\caption{Comparative Summary of Reviewed Literature}
+\label{tab:literature_summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Study / Authors} & \textbf{Dataset} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Identified Gaps} \\
+\midrule
+Mehmood et al. (2023) \cite{paper1_defect_prediction_2023} & NASA Metrics Data (KC1, JM1, PC1) & Feature selection prior to training standard classifiers (LR, DT, NB) & Feature pruning reduces computational complexity and enhances baseline accuracy & Evaluated only on isolated datasets; no integration with source code parsers \\
+\addlinespace
+Ali et al. (2024) \cite{paper2_ensemble_defect_2024} & PROMISE Repositories & Bagging, Boosting, and Stacking ensemble architectures & Ensemble models outperform single classifiers in stability and ROC-AUC & Focuses strictly on model theory without deployment or user workflow \\
+\addlinespace
+Ali et al. (2023) \cite{paper3_feature_selection_2023} & OO Defect Datasets & Comparative study of Filter, Wrapper, and Embedded feature selection & Transforming skewed metrics preserves domain context better than elimination & Did not address decision threshold tuning under extreme class imbalance \\
+\addlinespace
+Begum et al. (2023) \cite{paper4_xai_defects_2023} & Benchmark Defect Data & Gradient Boosting paired with XAI (SHAP, LIME) & Identifies complexity and coupling as leading defect drivers & High computational latency for explainability; no automated repository scanning \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Findings and Proposals}
+
+A comprehensive analysis of the supporting literature reveals three critical observations:
+\begin{enumerate}
+    \item \textbf{Performance of Tree-Based Gradient Boosting:} Across empirical benchmarks, advanced gradient boosting algorithms (such as CatBoost and XGBoost) systematically achieve superior discrimination compared to traditional linear classifiers and individual decision trees on tabular software metric features.
+    \item \textbf{Impact of Skewness and Class Imbalance:} Software engineering metrics inherently exhibit heavy-tailed distributions, and defects represent a minority class in mature software releases. Standard evaluation based solely on accuracy is misleading; models must be evaluated using ROC-AUC, Recall, and confusion matrix breakdowns at calibrated decision thresholds.
+    \item \textbf{The Tool-Model Disconnect:} A persistent gap in existing research is the disconnect between theoretical machine learning models and operational software engineering workflows. Existing studies predominantly analyze static benchmark CSV files without providing mechanisms to extract metrics directly from source code repositories.
+\end{enumerate}
+
+To address these limitations, this project develops an end-to-end \textbf{Machine Learning-Based Software Project Analytics System}. The system combines an empirical machine learning pipeline evaluating CatBoost, Random Forest, and XGBoost with automated Java and Python static code parsers. By bridging source code metrics extraction, robust preprocessing, machine learning defect-risk screening, and an interactive analytics dashboard, the system provides a practical and accessible solution for software quality assurance.
+
+\clearpage

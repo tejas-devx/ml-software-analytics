@@ -1,0 +1,65 @@
+% ==============================================================================
+% CHAPTER 9: FUTURE WORK
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{Future Work}
+\endgroup
+
+\justifying
+
+The \textbf{Machine Learning-Based Software Project Analytics System} successfully establishes an automated pipeline connecting static source code metric extraction with machine learning defect risk prediction. To expand the platform's analytical capabilities, predictive reliability, and overall practical value for software engineering teams, several planned enhancements are outlined for future development.
+
+\section{Advanced Machine Learning Models}
+
+Future work will explore additional machine learning algorithms to expand and benchmark the system's modeling capabilities. Investigating alternative supervised learning techniques—such as LightGBM, Support Vector Machines (SVM), and multi-layer neural networks—will enable systematic performance comparisons against the existing CatBoost, Random Forest, and XGBoost models. Evaluating these algorithms under identical preprocessing and evaluation frameworks will help determine whether alternative model architectures offer advantages in training efficiency, inference speed, or predictive discrimination on software metric data.
+
+\section{Model Drift Detection and Automated Continuous Retraining}
+
+In production software analytics, machine learning models operate within dynamic and constantly evolving environments. As software projects mature across successive releases, programming conventions change, software frameworks and third-party libraries are upgraded, design patterns evolve, and team compositions shift. In statistical machine learning, this continuous evolution induces two distinct phenomena: \textit{covariate shift}, where the marginal distribution of input software metrics $P(\mathbf{x})$ shifts over time (for example, the adoption of modular micro-classes altering line count and coupling distributions), and \textit{concept drift}, where the underlying statistical relationship between source code metrics and defect occurrence $P(y \mid \mathbf{x})$ changes (for instance, when enhanced static analysis tools or automated testing suites reduce the defect-proneness of historically high-risk architectural patterns). A static machine learning model trained exclusively on historical repository telemetry risks silent performance degradation over time, as its learned decision boundaries and calibrated classification thresholds gradually diverge from the operational distribution of modern codebases.
+
+To address this challenge and ensure sustained predictive reliability over long project lifecycles, a planned future enhancement is the integration of an automated model drift detection and continuous retraining framework. The proposed subsystem would operate by continuously monitoring the statistical distributions of extracted software metrics and model prediction outputs during routine system usage:
+\begin{itemize}
+    \item \textbf{Covariate Drift Monitoring:} Employing two-sample non-parametric statistical tests, such as the Kolmogorov-Smirnov (KS) test for individual continuous metrics and the Population Stability Index (PSI) or Wasserstein distance for multivariate feature profiles. These metrics would detect statistically significant distributional divergence between live repository metrics and baseline historical training distributions.
+    \item \textbf{Prediction Drift Detection:} Continuously tracking the output probability distribution $\hat{p} = P(y = 1 \mid \mathbf{x})$ to identify anomalous shifts in mean predicted risk, elevated proportions of borderline predictions, or unexpected transitions in risk-tier allocations.
+    \item \textbf{Defect Telemetry and Ground-Truth Feedback:} Ingesting verified post-release defect reports by establishing automated synchronization with project issue trackers, such as GitHub Issues, Jira, or Bugzilla. Correlating resolved bug reports with historical commit hashes would yield newly verified ground-truth labels for retraining.
+\end{itemize}
+
+Integrating this capability into the existing system architecture is technically feasible due to the decoupled design of the application. In the proposed workflow, the backend API would record incoming metric vectors and model inference outputs to an analytical telemetry store. A background task worker would execute periodic drift analysis jobs (such as bi-weekly or monthly assessments), calculating statistical distance metrics against frozen reference profiles. When statistical drift exceeds a pre-established significance threshold, or when an adequate corpus of verified post-release defect labels has accumulated, an automated retraining pipeline would be triggered. This pipeline would execute the existing Scikit-learn preprocessing and estimator fitting procedures, validate candidate models against holdout validation splits, verify that target recall and ROC-AUC criteria are maintained, and hot-swap the serialized \texttt{.joblib} model artifact in the API service without application downtime.
+
+Furthermore, the frontend dashboard would be augmented with an administrative model governance interface, displaying real-time drift indicators, feature stability heatmaps, and historical retraining audit logs. This would afford engineering managers transparent visibility into model health and data divergence.
+
+Several practical implementation challenges and limitations must be considered. First, software engineering defect data is subject to verification latency: post-release defects often require weeks or months to be identified, reported, and resolved, creating a substantial feedback delay that prevents immediate supervised performance tracking. Consequently, drift monitoring must rely predominantly on unsupervised feature and prediction shift diagnostics rather than immediate error calculation. Second, minor patch releases frequently encompass a small number of modified classes, introducing small-sample noise that could trigger spurious drift alarms; sliding-window aggregation across multiple development sprints would be required to ensure robust statistical power. Finally, automated retraining must be evaluated through longitudinal, multi-year empirical studies on open-source repositories to verify that automated model updates consistently improve predictive discrimination over static baselines without suffering from catastrophic forgetting.
+
+\section{Explainable AI and Interpretability}
+
+To enhance user trust and provide actionable engineering insights, integrating Explainable Artificial Intelligence (XAI) techniques represents a primary planned enhancement \cite{paper4_xai_defects_2023}. Incorporating methods such as SHAP (SHapley Additive exPlanations) will provide module-level feature attributions, explaining exactly which software metrics—such as coupling between objects (CBO), cyclomatic complexity, or depth of inheritance—contribute most significantly to a module's predicted risk score. These visual explanations will help developers understand the specific architectural factors driving high defect risk and prioritize targeted code refactoring.
+
+\section{Advanced Project Analytics and Visualizations}
+
+The web-based dashboard will be extended with deeper project-level quality indicators and visualizations to help teams monitor code health over time. Planned analytics features include:
+\begin{itemize}
+    \item \textbf{Historical Quality Tracking:} Visualizing metric trajectories and predicted risk trends across consecutive project releases and development sprints.
+    \item \textbf{Interactive Quality Heatmaps:} Displaying package-level and module-level risk distributions to quickly highlight defect-dense areas of the codebase.
+    \item \textbf{Maintainability and Technical Debt Indicators:} Computing composite quality scores and maintainability indices to support engineering leadership during sprint planning and technical debt triage.
+\end{itemize}
+
+\section{Continuous Repository Monitoring}
+
+The current repository ingestion workflow will be expanded from on-demand scans into an automated, continuous monitoring service. Planned enhancements include extending the GitHub integration to support automated webhooks and scheduled repository scans. Integrating the defect screening engine directly into Continuous Integration / Continuous Deployment (CI/CD) pipelines—such as GitHub Actions—will enable automatic risk evaluation on newly submitted pull requests and commits, alerting developers to newly introduced defect-prone modules before code merges.
+
+\section{Enhanced Exportable Reporting}
+
+To facilitate formal software quality reviews and documentation, the system's reporting module will be expanded. Future versions will provide comprehensive, downloadable audit reports in PDF and spreadsheet formats. These reports will compile executive summaries, metric distribution charts, module-by-module risk rankings, and model evaluation details, providing engineering teams and project managers with clear, shareable documentation for milestone assessments.
+
+\section{Broader Dataset Evaluation and Model Generalization}
+
+To further assess and improve model reliability and generalization, future work will evaluate the predictive models across additional independent open-source and industrial software repositories. Testing the models on diverse projects from different application domains and languages will help evaluate cross-project defect prediction capabilities and explore adaptive thresholding strategies to support varied real-world software environments.
+
+\clearpage

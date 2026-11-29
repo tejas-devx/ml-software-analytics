@@ -1,0 +1,247 @@
+% ==============================================================================
+% CHAPTER 4: SYSTEM DESIGN AND MODEL BUILDING
+% ==============================================================================
+
+\begingroup
+\titleformat{\chapter}[block]
+  {\fontsize{16pt}{20pt}\selectfont\bfseries}
+  {\thechapter.\ }
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\chapter{System Design and Model Building}
+\endgroup
+
+\justifying
+
+System design details the architectural framework, data pipeline construction, model planning, cross-validation protocol, and training procedures that govern the machine learning components of the project. This chapter presents the formal implementation code, data partitioning strategies, hyperparameter configurations, and independent evaluation methodology.
+
+\section{Model Building}
+
+In machine learning and data science, model building refers to the formal engineering and mathematical process of defining a predictive objective, curating representative feature representations, selecting appropriate algorithmic hypotheses, optimizing parameter weights over empirical training data, and validating generalization capability on unseen benchmarks. In software engineering analytics, model building plays a pivotal and transformative role. Traditional software quality assurance (QA) practices predominantly depend on manual code reviews, reactive defect tracking, and rigid rule-based static analysis heuristics (such as flagging any method whose cyclomatic complexity exceeds 10 or whose line count exceeds 500). While valuable, these heuristic approaches suffer from severe operational limitations: they cannot capture complex, non-linear interactions across multifaceted object-oriented attributes, produce high rates of false alarms, and fail to scale across large industrial software repositories encompassing hundreds of classes and evolving over iterative release cycles.
+
+Model building is necessary because it introduces an empirical, data-driven methodology that extracts latent fault patterns directly from software engineering telemetry and version control histories. Rather than relying on arbitrary static rules, a trained machine learning model learns how structural metrics---such as deep inheritance hierarchies, tight object coupling, low cohesion, and high branching complexity---probabilistically correlate with post-release software failures. In the context of the \textit{Machine Learning-Based Software Project Analytics System}, model building serves as the core intelligence engine. By mapping 18 static source code metrics to a calibrated continuous defect probability ($\hat{p} \in [0, 1]$), the model transitions software analytics from a reactive, post-mortem debugging paradigm to a proactive defect screening mechanism. This enables project managers and quality engineers to triage manual peer reviews, optimize the allocation of verification resources, focus automated test suites on high-risk modules, and prevent defect escapes prior to production deployment.
+
+\subsection{Implementation Code and Pipeline Construction}
+
+A foundational prerequisite for reliable machine learning is rigorous dataset preparation and pipeline construction. Raw software metrics cannot be fed directly into predictive estimators without meticulous data cleaning, feature selection, and mathematical transformation. The software metrics utilized in this project are drawn from the benchmark PROMISE Software Engineering repository for the jEdit open-source Java text editor \cite{jureczko2010towards}. The raw data encompasses the classic Chidamber-Kemerer (CK) metric suite \cite{chidamber1994metrics}, McCabe cyclomatic complexity measures \cite{mccabe1976complexity}, and Lorenz-Kidd procedural metrics.
+
+Feature selection is a critical stage in the data preparation workflow. To ensure high data quality and prevent multicollinearity from destabilizing model training, an empirical correlation and collinearity audit was conducted across the candidate metric space (as detailed in Section 3.2). This audit revealed extreme redundancy between Weighted Methods per Class (\texttt{wmc}) and both Lines of Code (\texttt{loc}) and Response for a Class (\texttt{rfc}), as well as redundancy between Afferent Coupling (\texttt{ca}) and other coupling indicators. Consequently, \texttt{wmc} and \texttt{ca} were pruned from the feature space, yielding a non-redundant, canonical set of 18 object-oriented software engineering metrics spanning five complementary design dimensions:
+\begin{enumerate}
+    \item \textbf{Coupling Metrics:} Coupling Between Objects (\texttt{cbo}), Response for a Class (\texttt{rfc}), and Efferent Coupling (\texttt{ce}), quantifying inter-class dependencies and ripple-effect vulnerability.
+    \item \textbf{Cohesion Metrics:} Lack of Cohesion in Methods (\texttt{lcom}), Henderson-Sellers Cohesion (\texttt{lcom3}), and Cohesion Among Methods of Class (\texttt{cam}), assessing adherence to the Single Responsibility Principle.
+    \item \textbf{Inheritance Metrics:} Depth of Inheritance Tree (\texttt{dit}), Number of Children (\texttt{noc}), Inheritance Coupling (\texttt{ic}), Coupling Between Methods (\texttt{cbm}), and Measure of Functional Abstraction (\texttt{mfa}), capturing architectural hierarchy and polymorphism depth.
+    \item \textbf{Size and Complexity Metrics:} Lines of Code (\texttt{loc}), Number of Public Methods (\texttt{npm}), Average Method Complexity (\texttt{amc}), Maximum Cyclomatic Complexity (\texttt{max\_cc}), and Average Cyclomatic Complexity (\texttt{avg\_cc}), evaluating control-flow density and implementation volume.
+    \item \textbf{Encapsulation and Composition Metrics:} Data Access Metric (\texttt{dam}) and Measure of Aggregation (\texttt{moa}), quantifying data hiding and compound data aggregation.
+\end{enumerate}
+
+Data quality significantly impacts machine learning performance; models trained on corrupted, unnormalized, or biased data inevitably produce unreliable predictions. In software engineering telemetry, data quality challenges manifest primarily as missing values and severe distribution skewness. Missing values emerge during static code parsing when boundary conditions are encountered (such as interfaces lacking method bodies, single-method utility classes with undefined cohesion ratios, or division-by-zero occurrences). To preserve data integrity without discarding valid software modules, missing values are resolved using Scikit-learn's \texttt{SimpleImputer} configured with a median strategy. The sample median possesses a 50\% breakdown point, making it impervious to extreme outlier classes (such as God classes) that heavily bias the sample mean.
+
+Furthermore, statistical skewness analysis of the training corpus revealed that 14 of the 18 metrics exhibit heavy right-tailed skewness (with \texttt{lcom} reaching a skewness coefficient of 16.46 and \texttt{loc} reaching 11.04). If unaddressed, these massive values dominate optimization algorithms and distort tree split calculations. To compress long tails and stabilize variance, a logarithmic transformation is applied:
+\begin{equation}
+x_{\text{log}} = \ln(1 + x)
+\end{equation}
+The $\ln(1 + x)$ formulation (implemented via \texttt{np.log1p}) maps zero values smoothly to zero without numerical undefinition, preserving the valid zero counts common in software metrics. This transformation is applied to the 14 count and complexity metrics, while the four bounded ratio metrics (\texttt{dam}, \texttt{mfa}, \texttt{cam}, and \texttt{lcom3}), which natively operate in $[0, 1]$ with near-symmetric distributions, remain in their natural scale. Following logarithmic transformation, features are normalized using \texttt{RobustScaler}, which centers features at their median ($Q_2$) and scales by the Interquartile Range ($IQR = Q_3 - Q_1$). This guarantees robust scaling without compressing typical classes into a negligible range.
+
+To prevent data snooping and target leakage---a catastrophic failure mode where information from validation or test partitions inadvertently contaminates the training phase---all preprocessing transformers are bound directly to the classification estimator inside a unified Scikit-learn \texttt{Pipeline} abstraction \cite{pedregosa2011scikit}. In this architecture, imputation parameters (medians) and scaling parameters ($Q_1, Q_2, Q_3$) are learned strictly from the training partition ($X_{\text{train}}$) during the \texttt{fit} phase and frozen before being applied symmetrically to test datasets and live user-uploaded repositories. Listing \ref{lst:pipeline_code} illustrates the core Python implementation extracted from \texttt{ml/}\allowbreak\texttt{defect\_preprocessing.py} and \texttt{ml/}\allowbreak\texttt{train\_model.py}.
+
+\begin{lstlisting}[language=Python, caption={Scikit-Learn Pipeline Implementation for Defect Prediction}, label={lst:pipeline_code}]
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import RobustScaler, FunctionTransformer
+from catboost import CatBoostClassifier
+
+FEATURE_COLUMNS = [
+    "dit", "noc", "cbo", "rfc", "lcom", "ce", "npm", "lcom3",
+    "loc", "dam", "moa", "mfa", "cam", "ic", "cbm", "amc",
+    "max_cc", "avg_cc"
+]
+
+LOG_TRANSFORM_COLUMNS = [
+    "lcom", "loc", "noc", "max_cc", "amc", "npm", "cbo",
+    "avg_cc", "rfc", "moa", "cbm", "ce", "ic", "dit"
+]
+
+def select_features(X):
+    return X[FEATURE_COLUMNS].copy()
+
+def log1p_selected_columns(X):
+    X = X.copy()
+    X[LOG_TRANSFORM_COLUMNS] = np.log1p(X[LOG_TRANSFORM_COLUMNS])
+    return X
+
+def build_preprocessing_pipeline():
+    pipeline = Pipeline([
+        ("select_features", FunctionTransformer(select_features)),
+        ("impute", SimpleImputer(strategy="median")),
+        ("log_transform", FunctionTransformer(log1p_selected_columns)),
+        ("scale", RobustScaler()),
+    ])
+    pipeline.set_output(transform="pandas")
+    return pipeline
+
+# Full Model Assembly (CatBoost)
+catboost_pipeline = Pipeline([
+    ("preprocessing", build_preprocessing_pipeline()),
+    ("classifier", CatBoostClassifier(
+        l2_leaf_reg=9,
+        depth=4,
+        random_state=42,
+        verbose=0
+    ))
+])
+\end{lstlisting}
+
+\subsection{Model Planning and Dataset Partitioning}
+
+Model selection requires identifying algorithmic paradigms whose mathematical properties align with the structural characteristics of tabular software metrics. In software defect datasets, feature spaces are characterized by tabular columns, moderate sample sizes ($N \approx 1,200$), non-linear threshold effects (for instance, a class becoming defect-prone only when both coupling and cyclomatic complexity jointly exceed certain critical thresholds), and collinear metric relationships. Standard linear models (such as Logistic Regression and Support Vector Machines with linear kernels) assume monotonic, additive feature contributions, requiring extensive manual feature engineering to capture interactive effects. Deep neural networks, while expressive, require vast training volumes to avoid severe overfitting and lack an inductive bias for axis-aligned tabular decision boundaries. Consequently, ensemble decision tree architectures were selected as the primary algorithmic family:
+\begin{enumerate}
+    \item \textbf{CatBoost Classifier \cite{prokhorenkova2018catboost}:} CatBoost is a state-of-the-art gradient boosted decision tree framework developed by Yandex. Its core mathematical innovation is the implementation of \textbf{oblivious (symmetric) decision trees} as base predictors. Unlike conventional decision trees that grow asymmetrically by evaluating different features at each split node, an oblivious tree evaluates the exact same splitting criterion (feature and threshold) across all nodes at a given depth level. For a tree of depth $d$, this results in an entirely balanced binary tree with exactly $2^d$ leaves. This structural symmetry serves as a powerful regularizer, mitigating variance, preventing overfitting on skewed software metrics, and facilitating rapid SIMD execution during real-time inference. Furthermore, CatBoost employs ordered boosting to combat prediction shift and target leakage during gradient calculation.
+    
+    \item \textbf{Random Forest Classifier \cite{breiman2001random}:} Random Forest is an ensemble learning algorithm founded on \textbf{bootstrap aggregating (bagging)} and the \textbf{random subspace method}. It constructs an ensemble of $B$ independent, unpruned decision trees ($n\_estimators=100$), each trained on a bootstrap sample drawn with replacement from the training dataset. At each candidate split, a random subset of $m \approx \sqrt{p}$ features (approximately 4 out of 18 metrics) is considered rather than the full feature space. The individual tree predictions are aggregated via uniform averaging:
+    \begin{equation}
+    \hat{p}(\mathbf{x}) = \frac{1}{B} \sum_{b=1}^{B} p_b(\mathbf{x})
+    \end{equation}
+    By decorrelating the individual decision trees, Random Forest achieves substantial variance reduction without increasing model bias, providing robust resilience against noisy class labels and remaining metric collinearity.
+
+    \item \textbf{XGBoost Classifier \cite{chen2016xgboost}:} XGBoost (Extreme Gradient Boosting) is a scalable tree boosting framework that builds an additive ensemble of trees sequentially. Unlike traditional gradient boosting algorithms that rely solely on first-order gradient approximations, XGBoost optimizes a \textbf{second-order Taylor series expansion} of the objective loss function:
+    \begin{equation}
+    \mathcal{L}^{(t)} \approx \sum_{i=1}^N \left[ l(y_i, \hat{y}_i^{(t-1)}) + g_i f_t(\mathbf{x}_i) + \frac{1}{2} h_i f_t^2(\mathbf{x}_i) \right] + \Omega(f_t)
+    \end{equation}
+    where $g_i = \partial_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)})$ represents the first-order gradient, $h_i = \partial^2_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)})$ represents the second-order Hessian, and $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2 + \alpha \sum_{j=1}^T |w_j|$ introduces explicit $L_1$ and $L_2$ regularization penalties on the leaf weights $w$. This exact second-order optimization provides precise control over leaf variance, effectively dampening noisy fluctuations in tabular software data.
+\end{enumerate}
+
+In software engineering analytics, dataset partitioning must reflect the temporal and organizational reality of software releases. In many academic studies, datasets are randomly partitioned into training and testing subsets using standard $k$-fold cross-validation. However, random partitioning within a single release or across mixed releases introduces severe optimistic bias: classes within the same release share common coding standards, library dependencies, architectural frameworks, and developer author styles. When modules from the same release appear in both training and test sets, the model learns release-specific artifacts rather than genuine, generalizable defect indicators.
+
+To establish realistic, externally valid evaluation, a \textbf{cross-release evaluation strategy} is adopted:
+\begin{enumerate}
+    \item \textbf{Training and Validation Set:} jEdit releases 3.2, 4.0, 4.1, and 4.2 are pooled into a multi-release training corpus of 1,257 software modules containing 292 defective instances (23.23\% defect rate).
+    \item \textbf{Cross-Validation Strategy:} Model hyperparameter selection and validation are performed using Leave-One-Release-Out Cross-Validation (LORO-CV), iteratively training on three historical releases and validating on the fourth. This protocol simulates real-world project evolution, ensuring that the model generalizes across release boundaries without temporal look-ahead bias.
+    \item \textbf{Strictly Independent Test Set:} jEdit release 4.3 (492 modules, 11 defective, 2.24\% defect prevalence) is held out as an unseen benchmark. The test dataset is strictly isolated and never accessed during feature selection, transformer fitting, or hyperparameter optimization.
+\end{enumerate}
+
+Figure \ref{fig:model_pipeline_flow} illustrates the complete machine learning workflow across its sequential stages: historical dataset preparation, data cleaning via median imputation, feature transformation and robust scaling, model training, cross-validation model comparison, independent testing on jEdit 4.3, and defect-risk prediction at the calibrated decision threshold.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/model_pipeline_flow.png}
+  \caption{Machine Learning Training and Evaluation Pipeline Diagram}
+  \label{fig:model_pipeline_flow}
+\end{figure}
+
+\subsection{Model Training and Hyperparameter Tuning}
+
+In supervised machine learning, model training is the mathematical process by which an algorithm iteratively adjusts its internal parameters to minimize an empirical loss function over the training corpus $\{(\mathbf{x}_i, y_i)\}_{i=1}^N$. For binary defect classification, where the target label $y_i \in \{0, 1\}$ denotes clean versus defective software modules, gradient boosted models (CatBoost and XGBoost) minimize the binary cross-entropy (log-loss) objective:
+\begin{equation}
+\mathcal{L}_{\text{logloss}} = -\frac{1}{N} \sum_{i=1}^N \left[ y_i \ln \hat{p}_i + (1 - y_i) \ln (1 - \hat{p}_i) \right] + \Omega(\Theta)
+\end{equation}
+where $\hat{p}_i = \sigma(F(\mathbf{x}_i))$ represents the modeled defect probability obtained via the sigmoid link function, and $\Omega(\Theta)$ denotes regularization penalties. During each boosting stage $t$, the algorithm computes the pseudo-residuals (the negative gradients of the loss with respect to current predictions) and constructs a new decision tree to approximate these residuals, sequentially steering the ensemble predictions toward true class labels.
+
+In contrast, the Random Forest classifier learns patterns by recursively partitioning the 18-dimensional feature space to maximize split purity. At each tree node, candidate split thresholds are evaluated to maximize the reduction in Gini impurity:
+\begin{equation}
+\Delta \text{Gini} = \text{Gini}(S) - \left( \frac{|S_L|}{|S|} \text{Gini}(S_L) + \frac{|S_R|}{|S|} \text{Gini}(S_R) \right)
+\end{equation}
+where $\text{Gini}(S) = 1 - \sum_{k \in \{0, 1\}} p_k^2$ quantifies the probability of misclassifying a randomly chosen element from sample subset $S$.
+
+Hyperparameter optimization was conducted via systematic grid search across the Leave-One-Release-Out cross-validation folds. Tuning hyperparameters over LORO-CV prevents intra-release memorization and identifies configurations that generalize well across independent releases. The finalized, optimized configurations are detailed in Table \ref{tab:model_hyperparameters}.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimized Model Hyperparameter Configurations}
+\label{tab:model_hyperparameters}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Model} & \textbf{Key Hyperparameters} & \textbf{Architectural Rationale} \\
+\midrule
+\textbf{CatBoost} & \texttt{depth=4}, \texttt{l2\_leaf\_reg=9}, \texttt{random\_state=42} & Shallow oblivious trees with strong $L_2$ regularization prevent overfitting on skewed metrics. \\
+\addlinespace
+\textbf{Random Forest} & \texttt{n\_estimators=100}, \texttt{min\_samples\_leaf=5}, \texttt{max\_depth=None} & Restricting minimum leaf size mitigates noise fitting from individual outlier modules. \\
+\addlinespace
+\textbf{XGBoost} & \texttt{max\_depth=2}, \texttt{min\_child\_weight=3}, \texttt{reg\_alpha=0.01}, \texttt{reg\_lambda=1.0} & Extremely conservative tree depth combined with $L_1$ and $L_2$ penalties minimizes leaf variance. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The architectural choices in Table \ref{tab:model_hyperparameters} reflect deliberate regularizing strategies designed to mitigate overfitting on software metrics:
+\begin{itemize}
+    \item \textbf{CatBoost Regularization:} Restricting tree depth to 4 limits tree capacity to $2^4 = 16$ leaves per oblivious tree, preventing the memorization of complex idiosyncratic feature combinations. Combining this shallow depth with an aggressive $L_2$ leaf regularization parameter of \texttt{l2\_leaf\_reg=9} penalizes large leaf values, stabilizing leaf weights in regions with sparse defect samples.
+    \item \textbf{Random Forest Constraints:} Constraining \texttt{min\_samples\_leaf=5} forces every terminal decision node to contain at least five software modules. This prevents the ensemble from creating isolated leaf nodes that isolate individual outlier modules, while an ensemble size of 100 trees ensures smooth probability estimates across the feature space.
+    \item \textbf{XGBoost Penalties:} Setting \texttt{max\_depth=2} restricts XGBoost to shallow decision trees, limiting splits to low-order interaction terms. Combined with a minimum child weight of 3 and dual regularization (\texttt{reg\_alpha=0.01} for $L_1$ sparsity and \texttt{reg\_lambda=1.0} for $L_2$ ridge shrinking), this configuration minimizes leaf variance on noisy training releases.
+\end{itemize}
+
+During Leave-One-Release-Out cross-validation across the four historical training releases (jEdit 3.2, 4.0, 4.1, 4.2), the models achieved the mean cross-validation ROC-AUC scores shown in Table \ref{tab:cv_results}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Validation Performance Across Training Releases (LORO-CV)}
+\label{tab:cv_results}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{5.5cm} >{\centering\arraybackslash}p{3.5cm}}
+\toprule
+\textbf{Model Pipeline} & \textbf{Mean Cross-Validation ROC-AUC} & \textbf{Validation Ranking} \\
+\midrule
+\textbf{CatBoost} & \textbf{0.8668} & \textbf{1 (Primary Model)} \\
+Random Forest & 0.8638 & 2 \\
+XGBoost & 0.8548 & 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+CatBoost achieved the highest cross-validation score (0.8668), demonstrating superior cross-release generalization during the development phase. Following validation, the full training corpus ($N=1,257$) was utilized to fit the finalized pipeline, and the resulting composite model was serialized via \texttt{joblib} into a deployable binary artifact (\texttt{catboost.joblib}) for integration into the FastAPI application server.
+
+\subsection{Testing Methodology and Decision Thresholds}
+
+Following training on the complete historical corpus ($N=1,257$), the three models were deployed on the independent jEdit 4.3 test dataset ($N=492$). A primary methodological challenge in software defect prediction is \textbf{severe class imbalance} \cite{he2009learning}. In the independent jEdit 4.3 test release, only 11 of the 492 software modules are defective, representing an empirical defect prevalence of just 2.24\% (an imbalance ratio of 1:44).
+
+In low base-rate environments, standard evaluation practices fail. A naive classifier that trivially predicts all software modules as ``clean'' would achieve a deceptively high classification accuracy of 97.76\%, despite failing to detect a single defective module (yielding 0\% recall). Furthermore, the conventional binary classification decision threshold of $\theta = 0.50$ is unsuitable: because defective modules are rare, predicted class probabilities rarely exceed 0.50, leading to near-zero defect recall.
+
+To address this challenge and provide meaningful quality assurance, the evaluation framework adopts a multi-metric suite alongside systematic threshold calibration:
+\begin{enumerate}
+    \item \textbf{Area Under the ROC Curve (ROC-AUC):} Evaluates the threshold-independent discriminative ranking power of the classifier across all possible operating points. An ROC-AUC score of 0.50 represents random guessing, while 1.0 represents perfect discrimination.
+    \item \textbf{Recall (Sensitivity):} The proportion of truly defective software modules successfully identified:
+    \begin{equation}
+    \text{Recall} = \frac{TP}{TP + FN}
+    \end{equation}
+    In software defect screening, recall is the paramount operational metric; failing to detect a defective module (False Negative) allows critical faults to escape into production, where post-release remediation costs can be up to 100 times higher than pre-release resolution.
+    \item \textbf{Precision:} The proportion of modules flagged as defective that are genuinely defective:
+    \begin{equation}
+    \text{Precision} = \frac{TP}{TP + FP}
+    \end{equation}
+    Precision measures the inspection efficiency and developer burden. Because the base defect rate is only 2.24\%, any classifier operating at high recall inevitably flags non-defective classes (False Positives), resulting in modest precision values.
+    \item \textbf{F1-Score:} The harmonic mean of precision and recall ($2 \times \frac{P \times R}{P + R}$), quantifying the balanced trade-off between defect detection coverage and inspection economy.
+\end{enumerate}
+
+To ensure actionable quality assurance, classification decision thresholds were calibrated during training to prioritize defect recall (detecting at least 60\% of actual defects). The locked thresholds applied during testing are:
+\begin{itemize}
+    \item \textbf{CatBoost Locked Threshold:} $\theta = 0.1151$
+    \item \textbf{Random Forest Locked Threshold:} $\theta = 0.2015$
+    \item \textbf{XGBoost Locked Threshold:} $\theta = 0.1743$
+\end{itemize}
+
+A module is flagged as high defect risk if its predicted defect-risk score $\hat{p} \ge \theta$. At these locked operating thresholds, all three models successfully achieved 63.64\% defect recall on the unseen jEdit 4.3 test benchmark (correctly identifying 7 of the 11 defective modules), demonstrating that proactive threshold tuning successfully overcomes severe class imbalance.
+
+\subsubsection{Prediction, Interpretation, and Practical Utilization}
+
+Once trained and deployed, the machine learning models produce quantitative outputs that provide actionable decision support for software engineering teams. For any given software module, the pipeline outputs a calibrated defect probability score:
+\begin{equation}
+\hat{p} = P(\text{Defect-Prone} \mid \mathbf{x}) \in [0.0, 1.0]
+\end{equation}
+To make this continuous probability score readily interpretable for engineering workflows, the system categorizes software modules into stratified risk tiers:
+\begin{itemize}
+    \item \textbf{High-Risk Tier ($\hat{p} \ge \theta$):} Software modules whose predicted defect probability exceeds the calibrated operating threshold. These modules represent critical candidates for prioritized manual code audits, focused unit testing, and architectural refactoring prior to release.
+    \item \textbf{Medium-Risk Tier ($0.5\theta \le \hat{p} < \theta$):} Borderline modules that exhibit elevated complexity or coupling indicators but fall just below the high-risk threshold. These modules warrant secondary review during routine code maintenance.
+    \item \textbf{Low-Risk Tier ($\hat{p} < 0.5\theta$):} Modules demonstrating high cohesion, low coupling, and modest complexity, representing stable components suitable for automated test passes without intensive manual triage.
+\end{itemize}
+
+At the repository level, the system synthesizes individual module predictions into a macro \textbf{Project Health Score} (scaled from 0 to 100), computed by penalizing the baseline health score according to the weighted proportion and severity of high-risk modules. The platform also provides automated reporting capabilities, generating downloadable CSV audit tables with module-level risk rankings and exportable executive PDF summary reports for technical leads and QA managers.
+
+To maintain strict scientific integrity, the report clearly demarcates currently implemented capabilities from planned future enhancements:
+\begin{itemize}
+    \item \textbf{Implemented Capabilities:} Offline dataset preprocessing, Scikit-learn pipeline assembly, multi-model cross-validation, serialized artifact deployment via a FastAPI backend, real-time single-module risk scoring, batch CSV repository analytics, dynamic threshold adjustment, Project Health Score computation, interactive React dashboard visualization, and exportable PDF/CSV reporting.
+    \item \textbf{Planned Future Enhancements:} Automated code refactoring and patch generation, continuous integration (CI/CD) GitHub Actions integration for automated pull-request gatekeeping, and fine-grained token- and line-level explainability overlays using SHAP (Shapley Additive Explanations) or LIME to pinpoint specific defective statements within flagged modules.
+\end{itemize}
+
+\clearpage

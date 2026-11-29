@@ -1,6 +1,5 @@
 # Machine Learning-Based Software Project Analytics System
-
-> **MCA Mini-Project**  
+ 
 > An automated software engineering analytics and defect-risk screening platform that combines Abstract Syntax Tree (AST) static analysis, bytecode metric extraction via Marian Jureczko's CKJM Extended, and machine learning defect prediction via CatBoost.
 
 ---
@@ -449,7 +448,7 @@ ml-software-analytics/
 ### Genuine Current Limitations
 1. **Compilation Environment Dependencies**: Automated CKJM bytecode analysis requires standard Java code that can be compiled with `javac`. Complex enterprise Java projects requiring multi-module Maven/Gradle dependencies or specialized build plugins fall back to AST structural analysis.
 2. **Cross-Language ML Portability**: The CatBoost model is trained on the Marian Jureczko jEdit Java dataset. While structural metrics (McCabe CC, LOC, imports) are extracted for Python projects, applying Java-trained bytecode defect models directly to Python ASTs is scientifically avoided.
-3. **Class Imbalance in Practice**: Under severe defect rarity (e.g. 2.2% base defect rate), optimizing for high recall (63.6%) incurs false positives. The predictions must be used to focus code review rather than as infallible defect flags.
+
 
 ### Planned Future Enhancements
 - Integration with headless Maven/Gradle dependency resolution to compile complex multi-module enterprise Java applications automatically.
@@ -466,8 +465,4 @@ ml-software-analytics/
 - **System**: Machine Learning-Based Software Project Analytics System
 - **Focus**: Static Software Engineering Metrics, Automated Bytecode Analysis, and Machine Learning-Based Defect Risk Screening
 
----
 
-## License
-
-No license has been specified for this project. All rights are reserved by the original author.

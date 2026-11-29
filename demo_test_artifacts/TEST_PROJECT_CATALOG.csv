@@ -1,0 +1,7 @@
+project_id,project_name,archive_filename,workspace_relative_path,primary_language,complexity_level,total_source_files,scanned_modules,analyzed_modules,high_risk_count,low_risk_count,high_risk_pct,avg_risk_score,decision_threshold,evaluation_model,validation_status
+1,Simple Calculator,simple_calculator.zip,demo_test_artifacts/test_projects/simple_calculator.zip,python,Very Low,4,6,6,2,4,33.33,0.3912,0.40,structural_rule_based,PASSED
+2,Student Management System,student_management_system.zip,demo_test_artifacts/test_projects/student_management_system.zip,java,Low,6,5,5,2,3,40.00,0.3274,0.40,structural_rule_based,PASSED
+3,Library Management System,library_management_system.zip,demo_test_artifacts/test_projects/library_management_system.zip,python,Medium,6,16,16,2,14,12.50,0.2198,0.40,structural_rule_based,PASSED
+4,Inventory and Order Management,inventory_order_management.zip,demo_test_artifacts/test_projects/inventory_order_management.zip,java,Medium-High,7,6,6,3,3,50.00,0.3923,0.40,structural_rule_based,PASSED
+5,Task Scheduling and Workflow Engine,task_workflow_engine.zip,demo_test_artifacts/test_projects/task_workflow_engine.zip,python,High,6,12,12,6,6,50.00,0.4308,0.40,structural_rule_based,PASSED
+

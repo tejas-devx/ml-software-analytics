@@ -1,0 +1,5 @@
+name,module_path,dit,noc,cbo,rfc,lcom,ce,npm,lcom3,loc,dam,moa,mfa,cam,ic,cbm,amc,max_cc,avg_cc,risk_score,predicted_class
+Customer,com.example.inventory.Customer,1.0,0.0,1.0,8.0,3.0,0.0,7.0,0.75,55.0,1.0,0.0,0.0,0.4286,0.0,0.0,6.2857,2.0,1.29,0.019649,low_risk
+InventoryManager,com.example.inventory.InventoryManager,1.0,0.0,2.0,18.0,0.0,2.0,6.0,0.5,103.0,1.0,0.0,0.0,0.3333,0.0,0.0,15.8333,4.0,2.17,0.090256,low_risk
+Order,com.example.inventory.Order,1.0,0.0,3.0,19.0,0.0,2.0,8.0,0.6429,124.0,1.0,1.0,0.0,0.3438,0.0,0.0,14.0,5.0,2.0,0.355804,high_risk
+Product,com.example.inventory.Product,1.0,0.0,2.0,10.0,6.0,0.0,9.0,0.75,92.0,1.0,0.0,0.0,0.4444,0.0,0.0,8.7778,3.0,1.67,0.027892,low_risk

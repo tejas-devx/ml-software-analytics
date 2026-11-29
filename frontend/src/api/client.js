@@ -1,10 +1,11 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, data = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.data = data
   }
 }
 
@@ -21,7 +22,7 @@ export async function apiFetch(path, options = {}) {
     if (body instanceof FormData) {
       init.body = body
     } else {
-      init.body = JSON.stringify(body)
+      init.body = typeof body === 'string' ? body : JSON.stringify(body)
       init.headers['Content-Type'] = 'application/json'
     }
   }
@@ -47,6 +48,7 @@ export async function apiFetch(path, options = {}) {
     throw new ApiError(
       data?.error || data?.detail || `Request failed (${response.status})`,
       response.status,
+      data,
     )
   }
   return data

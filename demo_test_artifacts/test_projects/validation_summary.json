@@ -1,0 +1,979 @@
+[
+  {
+    "project_id": 59,
+    "name": "Simple Calculator",
+    "filename": "simple_calculator.zip",
+    "language": "python",
+    "complexity": "Very Low",
+    "files_in_zip": 4,
+    "modules_scanned": 6,
+    "csv_rows": 6,
+    "model": "structural_rule_based",
+    "threshold": 0.4,
+    "total_analyzed": 6,
+    "high_risk_count": 2,
+    "low_risk_count": 4,
+    "high_risk_pct": 33.33,
+    "avg_risk_score": 0.391233,
+    "status": "PASSED",
+    "modules": [
+      {
+        "id": 1,
+        "name": "calculator",
+        "risk_score": 0.157,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 25.0,
+          "python_sloc": 23.0,
+          "python_max_cc": 2.0,
+          "python_avg_cc": 1.14,
+          "python_imports": 0.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 25.0,
+          "max_cc": 2.0,
+          "avg_cc": 1.14,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "py:Calculator",
+        "risk_score": 0.1594,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 31.0,
+          "python_sloc": 31.0,
+          "python_methods": 7.0,
+          "python_fields": 2.0,
+          "python_max_cc": 2.0,
+          "python_avg_cc": 1.14,
+          "python_imports": 0.0,
+          "loc": 31.0,
+          "max_cc": 2.0,
+          "avg_cc": 1.14,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "cli",
+        "risk_score": 0.7158,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 27.0,
+          "python_sloc": 25.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 5.0,
+          "python_imports": 2.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 27.0,
+          "max_cc": 9.0,
+          "avg_cc": 5.0,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "py:CalculatorCLI",
+        "risk_score": 0.7154,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 26.0,
+          "python_sloc": 26.0,
+          "python_methods": 2.0,
+          "python_fields": 2.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 5.0,
+          "python_imports": 2.0,
+          "loc": 26.0,
+          "max_cc": 9.0,
+          "avg_cc": 5.0,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "operations",
+        "risk_score": 0.2993,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 17.0,
+          "python_sloc": 15.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.25,
+          "python_imports": 0.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 17.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.25,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 6,
+        "name": "py:OperationHelper",
+        "risk_score": 0.3005,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 20.0,
+          "python_sloc": 20.0,
+          "python_methods": 4.0,
+          "python_fields": 1.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.25,
+          "python_imports": 0.0,
+          "loc": 20.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.25,
+          "cbo": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "project_id": 60,
+    "name": "Student Management System",
+    "filename": "student_management_system.zip",
+    "language": "java",
+    "complexity": "Low",
+    "files_in_zip": 6,
+    "modules_scanned": 5,
+    "csv_rows": 5,
+    "model": "structural_rule_based",
+    "threshold": 0.4,
+    "total_analyzed": 5,
+    "high_risk_count": 2,
+    "low_risk_count": 3,
+    "high_risk_pct": 40.0,
+    "avg_risk_score": 0.32738,
+    "status": "PASSED",
+    "modules": [
+      {
+        "id": 1,
+        "name": "GradeRecord",
+        "risk_score": 0.3189,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 26.0,
+          "sloc": 26.0,
+          "methods": 6.0,
+          "npm": 6.0,
+          "max_cc": 5.0,
+          "avg_cc": 1.67,
+          "amc": 4.33,
+          "cbo_approx": 0.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "Student",
+        "risk_score": 0.107,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 30.0,
+          "sloc": 30.0,
+          "methods": 11.0,
+          "npm": 11.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "amc": 2.73,
+          "cbo_approx": 0.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "StudentRepository",
+        "risk_score": 0.3385,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 30.0,
+          "sloc": 30.0,
+          "methods": 6.0,
+          "npm": 6.0,
+          "max_cc": 3.0,
+          "avg_cc": 1.33,
+          "amc": 5.0,
+          "cbo_approx": 5.0,
+          "dam": 1.0,
+          "moa": 1.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 5.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "StudentService",
+        "risk_score": 0.4496,
+        "risk_class": "high_risk",
+        "metrics": {
+          "loc": 49.0,
+          "sloc": 49.0,
+          "methods": 5.0,
+          "npm": 5.0,
+          "max_cc": 4.0,
+          "avg_cc": 3.0,
+          "amc": 9.8,
+          "cbo_approx": 4.0,
+          "dam": 1.0,
+          "moa": 2.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 4.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "StudentValidator",
+        "risk_score": 0.4229,
+        "risk_class": "high_risk",
+        "metrics": {
+          "loc": 26.0,
+          "sloc": 26.0,
+          "methods": 4.0,
+          "npm": 4.0,
+          "max_cc": 5.0,
+          "avg_cc": 3.75,
+          "amc": 6.5,
+          "cbo_approx": 0.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "project_id": 61,
+    "name": "Library Management System",
+    "filename": "library_management_system.zip",
+    "language": "python",
+    "complexity": "Medium",
+    "files_in_zip": 6,
+    "modules_scanned": 16,
+    "csv_rows": 16,
+    "model": "structural_rule_based",
+    "threshold": 0.4,
+    "total_analyzed": 16,
+    "high_risk_count": 2,
+    "low_risk_count": 14,
+    "high_risk_pct": 12.5,
+    "avg_risk_score": 0.2198,
+    "status": "PASSED",
+    "modules": [
+      {
+        "id": 1,
+        "name": "catalog",
+        "risk_score": 0.3083,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 37.0,
+          "python_sloc": 35.0,
+          "python_max_cc": 3.0,
+          "python_avg_cc": 2.17,
+          "python_imports": 2.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 37.0,
+          "max_cc": 3.0,
+          "avg_cc": 2.17,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "py:LibraryCatalog",
+        "risk_score": 0.3095,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 40.0,
+          "python_sloc": 40.0,
+          "python_methods": 6.0,
+          "python_fields": 2.0,
+          "python_max_cc": 3.0,
+          "python_avg_cc": 2.17,
+          "python_imports": 2.0,
+          "loc": 40.0,
+          "max_cc": 3.0,
+          "avg_cc": 2.17,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "exceptions",
+        "risk_score": 0.1014,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 16.0,
+          "python_sloc": 10.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "python_classes": 5.0,
+          "python_functions": 0.0,
+          "loc": 16.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "py:BookNotAvailableError",
+        "risk_score": 0.0962,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 3.0,
+          "python_sloc": 3.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 3.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "py:BookNotFoundError",
+        "risk_score": 0.0962,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 3.0,
+          "python_sloc": 3.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 3.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 6,
+        "name": "py:InvalidLoanOperationError",
+        "risk_score": 0.0962,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 3.0,
+          "python_sloc": 3.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 3.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 7,
+        "name": "py:LibraryError",
+        "risk_score": 0.0962,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 3.0,
+          "python_sloc": 3.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 3.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 8,
+        "name": "py:MemberLimitExceededError",
+        "risk_score": 0.0962,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 3.0,
+          "python_sloc": 3.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 3.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 9,
+        "name": "lending_manager",
+        "risk_score": 0.5992,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 73.0,
+          "python_sloc": 67.0,
+          "python_max_cc": 6.0,
+          "python_avg_cc": 4.0,
+          "python_imports": 4.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 73.0,
+          "max_cc": 6.0,
+          "avg_cc": 4.0,
+          "cbo": 4.0
+        }
+      },
+      {
+        "id": 10,
+        "name": "py:LendingManager",
+        "risk_score": 0.6012,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 78.0,
+          "python_sloc": 78.0,
+          "python_methods": 5.0,
+          "python_fields": 3.0,
+          "python_max_cc": 6.0,
+          "python_avg_cc": 4.0,
+          "python_imports": 4.0,
+          "loc": 78.0,
+          "max_cc": 6.0,
+          "avg_cc": 4.0,
+          "cbo": 4.0
+        }
+      },
+      {
+        "id": 11,
+        "name": "models",
+        "risk_score": 0.1632,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 33.0,
+          "python_sloc": 29.0,
+          "python_max_cc": 2.0,
+          "python_avg_cc": 1.2,
+          "python_imports": 0.0,
+          "python_classes": 3.0,
+          "python_functions": 0.0,
+          "loc": 33.0,
+          "max_cc": 2.0,
+          "avg_cc": 1.2,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 12,
+        "name": "py:Book",
+        "risk_score": 0.1002,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 13.0,
+          "python_sloc": 13.0,
+          "python_methods": 2.0,
+          "python_fields": 6.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 13.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 13,
+        "name": "py:LoanRecord",
+        "risk_score": 0.0994,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 11.0,
+          "python_sloc": 11.0,
+          "python_methods": 1.0,
+          "python_fields": 7.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 0.0,
+          "loc": 11.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 14,
+        "name": "py:Member",
+        "risk_score": 0.1702,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 13.0,
+          "python_sloc": 13.0,
+          "python_methods": 2.0,
+          "python_fields": 6.0,
+          "python_max_cc": 2.0,
+          "python_avg_cc": 1.5,
+          "python_imports": 0.0,
+          "loc": 13.0,
+          "max_cc": 2.0,
+          "avg_cc": 1.5,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 15,
+        "name": "reporting",
+        "risk_score": 0.2912,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 28.0,
+          "python_sloc": 26.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.0,
+          "python_imports": 0.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 28.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 16,
+        "name": "py:LibraryReporter",
+        "risk_score": 0.292,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 30.0,
+          "python_sloc": 30.0,
+          "python_methods": 3.0,
+          "python_fields": 2.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.0,
+          "python_imports": 0.0,
+          "loc": 30.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.0,
+          "cbo": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "project_id": 62,
+    "name": "Inventory & Order Management",
+    "filename": "inventory_order_management.zip",
+    "language": "java",
+    "complexity": "Medium-High",
+    "files_in_zip": 7,
+    "modules_scanned": 6,
+    "csv_rows": 6,
+    "model": "structural_rule_based",
+    "threshold": 0.4,
+    "total_analyzed": 6,
+    "high_risk_count": 3,
+    "low_risk_count": 3,
+    "high_risk_pct": 50.0,
+    "avg_risk_score": 0.392333,
+    "status": "PASSED",
+    "modules": [
+      {
+        "id": 1,
+        "name": "DiscountEngine",
+        "risk_score": 0.7446,
+        "risk_class": "high_risk",
+        "metrics": {
+          "loc": 49.0,
+          "sloc": 45.0,
+          "methods": 1.0,
+          "npm": 1.0,
+          "max_cc": 21.0,
+          "avg_cc": 21.0,
+          "amc": 45.0,
+          "cbo_approx": 1.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "InventoryManager",
+        "risk_score": 0.448,
+        "risk_class": "high_risk",
+        "metrics": {
+          "loc": 45.0,
+          "sloc": 45.0,
+          "methods": 6.0,
+          "npm": 6.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.5,
+          "amc": 7.5,
+          "cbo_approx": 5.0,
+          "dam": 1.0,
+          "moa": 1.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 5.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "OrderItem",
+        "risk_score": 0.1038,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 22.0,
+          "sloc": 22.0,
+          "methods": 6.0,
+          "npm": 6.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "amc": 3.67,
+          "cbo_approx": 0.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "OrderProcessor",
+        "risk_score": 0.8034,
+        "risk_class": "high_risk",
+        "metrics": {
+          "loc": 71.0,
+          "sloc": 64.0,
+          "methods": 2.0,
+          "npm": 2.0,
+          "max_cc": 17.0,
+          "avg_cc": 9.0,
+          "amc": 32.0,
+          "cbo_approx": 3.0,
+          "dam": 1.0,
+          "moa": 2.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 3.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "OrderResult",
+        "risk_score": 0.1484,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 71.0,
+          "sloc": 64.0,
+          "methods": 4.0,
+          "npm": 4.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "amc": 16.0,
+          "cbo_approx": 1.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 6,
+        "name": "Product",
+        "risk_score": 0.1058,
+        "risk_class": "low_risk",
+        "metrics": {
+          "loc": 27.0,
+          "sloc": 27.0,
+          "methods": 9.0,
+          "npm": 9.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "amc": 3.0,
+          "cbo_approx": 0.0,
+          "dam": 1.0,
+          "moa": 0.0,
+          "dit_local": 0.0,
+          "noc_local": 0.0,
+          "cbo": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "project_id": 63,
+    "name": "Task Scheduling & Workflow Engine",
+    "filename": "task_workflow_engine.zip",
+    "language": "python",
+    "complexity": "High",
+    "files_in_zip": 6,
+    "modules_scanned": 12,
+    "csv_rows": 12,
+    "model": "structural_rule_based",
+    "threshold": 0.4,
+    "total_analyzed": 12,
+    "high_risk_count": 6,
+    "low_risk_count": 6,
+    "high_risk_pct": 50.0,
+    "avg_risk_score": 0.430833,
+    "status": "PASSED",
+    "modules": [
+      {
+        "id": 1,
+        "name": "dag",
+        "risk_score": 0.7249,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 71.0,
+          "python_sloc": 67.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 4.83,
+          "python_imports": 2.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 71.0,
+          "max_cc": 9.0,
+          "avg_cc": 4.83,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "py:WorkflowDAG",
+        "risk_score": 0.727,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 80.0,
+          "python_sloc": 80.0,
+          "python_methods": 5.0,
+          "python_fields": 4.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 4.8,
+          "python_imports": 2.0,
+          "loc": 80.0,
+          "max_cc": 9.0,
+          "avg_cc": 4.8,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "executor",
+        "risk_score": 0.6665,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 50.0,
+          "python_sloc": 43.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 4.33,
+          "python_imports": 1.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 50.0,
+          "max_cc": 9.0,
+          "avg_cc": 4.33,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "py:WorkflowExecutor",
+        "risk_score": 0.6681,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 54.0,
+          "python_sloc": 54.0,
+          "python_methods": 3.0,
+          "python_fields": 2.0,
+          "python_max_cc": 9.0,
+          "python_avg_cc": 4.33,
+          "python_imports": 1.0,
+          "loc": 54.0,
+          "max_cc": 9.0,
+          "avg_cc": 4.33,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "monitoring",
+        "risk_score": 0.4316,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 29.0,
+          "python_sloc": 26.0,
+          "python_max_cc": 6.0,
+          "python_avg_cc": 3.0,
+          "python_imports": 0.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 29.0,
+          "max_cc": 6.0,
+          "avg_cc": 3.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 6,
+        "name": "py:WorkflowMonitor",
+        "risk_score": 0.4332,
+        "risk_class": "high_risk",
+        "metrics": {
+          "python_loc": 33.0,
+          "python_sloc": 33.0,
+          "python_methods": 3.0,
+          "python_fields": 2.0,
+          "python_max_cc": 6.0,
+          "python_avg_cc": 3.0,
+          "python_imports": 0.0,
+          "loc": 33.0,
+          "max_cc": 6.0,
+          "avg_cc": 3.0,
+          "cbo": 0.0
+        }
+      },
+      {
+        "id": 7,
+        "name": "scheduler",
+        "risk_score": 0.3456,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 39.0,
+          "python_sloc": 35.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.0,
+          "python_imports": 2.0,
+          "python_classes": 1.0,
+          "python_functions": 0.0,
+          "loc": 39.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.0,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 8,
+        "name": "py:PriorityScheduler",
+        "risk_score": 0.3472,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 43.0,
+          "python_sloc": 43.0,
+          "python_methods": 5.0,
+          "python_fields": 6.0,
+          "python_max_cc": 4.0,
+          "python_avg_cc": 2.0,
+          "python_imports": 2.0,
+          "loc": 43.0,
+          "max_cc": 4.0,
+          "avg_cc": 2.0,
+          "cbo": 2.0
+        }
+      },
+      {
+        "id": 9,
+        "name": "task",
+        "risk_score": 0.2556,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 39.0,
+          "python_sloc": 36.0,
+          "python_max_cc": 3.0,
+          "python_avg_cc": 1.6,
+          "python_imports": 1.0,
+          "python_classes": 3.0,
+          "python_functions": 0.0,
+          "loc": 39.0,
+          "max_cc": 3.0,
+          "avg_cc": 1.6,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 10,
+        "name": "py:RetryPolicy",
+        "risk_score": 0.1956,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 14.0,
+          "python_sloc": 14.0,
+          "python_methods": 2.0,
+          "python_fields": 4.0,
+          "python_max_cc": 2.0,
+          "python_avg_cc": 1.5,
+          "python_imports": 1.0,
+          "loc": 14.0,
+          "max_cc": 2.0,
+          "avg_cc": 1.5,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 11,
+        "name": "py:Task",
+        "risk_score": 0.2515,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 20.0,
+          "python_sloc": 20.0,
+          "python_methods": 3.0,
+          "python_fields": 10.0,
+          "python_max_cc": 3.0,
+          "python_avg_cc": 1.67,
+          "python_imports": 1.0,
+          "loc": 20.0,
+          "max_cc": 3.0,
+          "avg_cc": 1.67,
+          "cbo": 1.0
+        }
+      },
+      {
+        "id": 12,
+        "name": "py:TaskState",
+        "risk_score": 0.1232,
+        "risk_class": "low_risk",
+        "metrics": {
+          "python_loc": 8.0,
+          "python_sloc": 8.0,
+          "python_methods": 0.0,
+          "python_fields": 0.0,
+          "python_max_cc": 1.0,
+          "python_avg_cc": 1.0,
+          "python_imports": 1.0,
+          "loc": 8.0,
+          "max_cc": 1.0,
+          "avg_cc": 1.0,
+          "cbo": 1.0
+        }
+      }
+    ]
+  }
+]

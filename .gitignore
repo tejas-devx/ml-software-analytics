@@ -18,13 +18,21 @@ dist/
 .vite/
 
 # ML artifacts
-ml/models/*.joblib
+catboost_info/
 
 # Jupyter
 .ipynb_checkpoints/
 
 # Environment / secrets
 .env
+*.pem
+*.key
+
+# Temporary scratch and large external reference archives
+scratch/
+final_report/reference_documents/
+final_report/*.zip
+final_report/latex/*.pdf
 
 # OS / editor
 .vscode/*

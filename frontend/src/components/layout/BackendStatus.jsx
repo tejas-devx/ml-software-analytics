@@ -4,18 +4,18 @@ import { getHealth } from '../../api/health'
 const STATES = {
   checking: {
     label: 'Checking…',
-    pill: 'border-slate-200 bg-slate-50 text-slate-600',
-    dot: 'bg-slate-400',
+    pill: 'border-ink-700 bg-ink-800 text-ink-300',
+    dot: 'bg-ink-400 animate-pulse',
   },
   online: {
     label: 'Backend online',
-    pill: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    dot: 'bg-emerald-500',
+    pill: 'border-risk-low/30 bg-risk-low/10 text-risk-low',
+    dot: 'bg-risk-low',
   },
   offline: {
     label: 'Backend offline',
-    pill: 'border-rose-200 bg-rose-50 text-rose-700',
-    dot: 'bg-rose-500',
+    pill: 'border-danger/30 bg-danger/10 text-danger',
+    dot: 'bg-danger',
   },
 }
 
@@ -46,7 +46,7 @@ export default function BackendStatus() {
       type="button"
       onClick={recheck}
       title="Click to re-check the backend connection"
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${pill}`}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${pill}`}
     >
       <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
       {label}

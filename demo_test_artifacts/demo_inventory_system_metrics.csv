@@ -1,0 +1,5 @@
+name,module_path,module_type,primary_language,loc,sloc,methods,npm,max_cc,avg_cc,amc,cbo_approx,dam,moa,dit_local,noc_local
+Customer,com.example.inventory.Customer,class,java,55.0,55.0,7.0,7.0,2.0,1.29,6.2857,1.0,1.0,0.0,1.0,0.0
+InventoryManager,com.example.inventory.InventoryManager,class,java,103.0,103.0,6.0,6.0,4.0,2.17,15.8333,2.0,1.0,0.0,1.0,0.0
+Order,com.example.inventory.Order,class,java,124.0,124.0,8.0,8.0,5.0,2.0,14.0,3.0,1.0,1.0,1.0,0.0
+Product,com.example.inventory.Product,class,java,92.0,92.0,9.0,9.0,3.0,1.67,8.7778,2.0,1.0,0.0,1.0,0.0

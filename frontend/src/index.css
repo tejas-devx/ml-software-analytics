@@ -1,33 +1,136 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, Consolas, "SFMono-Regular", monospace;
 
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
+  /* Graphite: surfaces (950 to 700) and text (500 to 50) */
+  --color-ink-50: #f6f6fa;
+  --color-ink-100: #ececf3;
+  --color-ink-200: #d6d6e2;
+  --color-ink-300: #b4b4c6;
+  --color-ink-400: #8d8da3;
+  --color-ink-500: #7c7c94;
+  --color-ink-600: #3a3a4a;
+  --color-ink-700: #2a2a37;
+  --color-ink-800: #1d1d27;
+  --color-ink-850: #17171f;
+  --color-ink-900: #121218;
+  --color-ink-950: #0b0b0f;
+
+  /* Iris: the single brand accent. Interactive elements only. */
+  --color-iris-200: #ddd6ff;
+  --color-iris-300: #c4b8ff;
+  --color-iris-400: #a899fb;
+  --color-iris-500: #8b78f5;
+  --color-iris-600: #6f5bdc;
+  --color-iris-700: #5a49bd;
+
+  /* Semantic: always paired with an icon and a word */
+  --color-risk-high: #ff7a59;
+  --color-risk-low: #34d399;
+  --color-warn: #fbbf24;
+  --color-danger: #fb7185;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
+    background-color: var(--color-ink-950);
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    @apply bg-slate-50 text-slate-800;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--color-ink-100);
+    background-color: var(--color-ink-950);
+    /* The one decorative element: a faint ambient glow. Delete this line to remove it. */
+    background-image: radial-gradient(900px 420px at 85% -8%, rgb(139 120 245 / 0.08), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-700) transparent;
   }
 
   :focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--color-iris-300);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(168 153 251 / 0.35);
+  }
+}
+
+/* ==========================================================================
+   Professional Print & PDF Export Stylesheet
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm 15mm 15mm;
+  }
+
+  html,
+  body {
+    color-scheme: light !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 9.5pt !important;
+    line-height: 1.4 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Completely suppress application navigation frame and web interactive widgets */
+  aside,
+  header,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Ensure main spans the full printable paper width without margins */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Prevent page splits inside summary boxes, cards, and sections */
+  .print-avoid-break,
+  .print\:break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  table {
+    page-break-inside: auto;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tfoot {
+    display: table-footer-group !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Remove screen drop shadows and glow effects on paper */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
   }
 }

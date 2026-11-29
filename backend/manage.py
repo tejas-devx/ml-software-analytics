@@ -3,6 +3,7 @@
 import os
 import sys
 
+from config.runtime_paths import PROJECT_ROOT
 
 def main():
     """Run administrative tasks."""

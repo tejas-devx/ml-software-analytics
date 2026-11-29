@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from config.runtime_paths import PROJECT_ROOT
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -61,6 +62,10 @@ MIDDLEWARE = [
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+]
+
+CORS_EXPOSE_HEADERS = [
+    "Content-Disposition",
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -129,6 +134,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# Media and Project Storage
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+PROJECT_STORAGE_DIR = MEDIA_ROOT / 'projects'
+PROJECT_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # Email
